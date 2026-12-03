@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ميكاترونيكس من الصفر — لوحة التحكم والمرجع التفاعلي الشامل</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Cairo', 'sans-serif'],
+      },
+      colors: {
+        dash: {
+          bg: '#0E1726',
+          panel: '#131E32',
+          card: '#16233A',
+          cardHover: '#1B2B47',
+          border: '#243552',
+          emerald: '#10B981',
+          mint: '#34D399',
+          mintBright: '#5EEAD4',
+          emeraldDark: '#059669',
+          ink: '#F1F5F9',
+          mute: '#94A3B8'
+        }
+      }
+    }
+  }
+};
+</script>
+<style>
+  :root {
+    --bg-canvas: #0E1726;
+    --bg-panel: #131E32;
+    --bg-card: #16233A;
+    --border-line: #243552;
+    --accent-main: #34D399;
+    --accent-solid: #10B981;
+    --text-main: #F1F5F9;
+    --text-sub: #94A3B8;
+  }
+  html.light-theme {
+    --bg-canvas: #F1F5F9;
+    --bg-panel: #FFFFFF;
+    --bg-card: #F8FAFC;
+    --border-line: #CBD5E1;
+    --accent-main: #10B981;
+    --accent-solid: #059669;
+    --text-main: #0F172A;
+    --text-sub: #475569;
+  }
+  body {
+    font-family: 'Cairo', sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-main);
+    line-height: 1.75;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  .panel-surface {
+    background-color: var(--bg-panel);
+    border-color: var(--border-line);
+  }
+  .card-surface {
+    background-color: var(--bg-card);
+    border-color: var(--border-line);
+  }
+  .active-emerald-glow {
+    border-color: #34D399 !important;
+    box-shadow: 0 0 18px rgba(52, 211, 153, 0.16);
+  }
+  .domain-pill-active {
+    background: linear-gradient(135deg, #34D399 0%, #10B981 100%) !important;
+    color: #06281E !important;
+    border-color: #6EE7B7 !important;
+    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.28);
+  }
+  .code-ltr {
+    direction: ltr;
+    text-align: left;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  @keyframes modalPop {
+    from { opacity: 0; transform: translateY(10px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .animate-pop {
+    animation: modalPop 0.2s ease-out forwards;
+  }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #2A3F63; border-radius: 9999px; }
+  html.light-theme ::-webkit-scrollbar-thumb { background: #CBD5E1; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+<!-- ========================================================================= -->
+<!-- 1. الشريط العلوي (Top Header Bar مطابق لتصميم الصورة)                     -->
+<!-- ========================================================================= -->
+<header class="sticky top-0 z-30 panel-surface border-b px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+  <!-- الشعار على اليمين (مثل GS في الصورة) -->
+  <div class="flex items-center gap-3 shrink-0 cursor-pointer" onclick="switchMainTab('map')">
+    <div class="text-2xl font-extrabold tracking-tight flex items-center">
+      <span class="text-emerald-400">M</span><span style="color: var(--text-main);">K</span>
+    </div>
+    <div class="hidden sm:block border-r pr-3" style="border-color: var(--border-line);">
+      <span class="text-sm font-extrabold block leading-none" style="color: var(--text-main);">مختبر الميكاترونيكس</span>
+      <span class="text-[11px]" style="color: var(--text-sub);">لوحة التحكم والمرجع الشامل</span>
+    </div>
+  </div>
+
+  <!-- شريط البحث الدائري في المنتصف -->
+  <div class="relative flex-grow max-w-md">
+    <input type="search" id="global-search" oninput="handleSearchInput()" placeholder="ابحث عن مفهوم: PID، MOSFET، CAN، ROS..." class="w-full pr-4 pl-10 py-2 rounded-full border text-xs sm:text-sm focus:outline-none focus:border-emerald-400 transition" style="background-color: var(--bg-canvas); border-color: var(--border-line); color: var(--text-main);">
+    <svg class="w-4 h-4 absolute left-3.5 top-2.5 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+    </svg>
+  </div>
+
+  <!-- أدوات اليسار: شارة الإنجاز + تبديل الثيم -->
+  <div class="flex items-center gap-2.5 shrink-0">
+    <div class="hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs font-bold">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span>الإنجاز: <strong id="top-pct-badge">0%</strong></span>
+    </div>
+
+    <button onclick="toggleColorTheme()" class="w-9 h-9 rounded-full border flex items-center justify-center hover:border-emerald-400 transition" style="background-color: var(--bg-canvas); border-color: var(--border-line);" title="تبديل السمة (داكن / فاتح)" aria-label="تبديل السمة">
+      <svg id="theme-svg" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- ========================================================================= -->
+<!-- 2. الهيكل الرئيسي: شريط الأيقونات الجانبي + مساحة العمل                   -->
+<!-- ========================================================================= -->
+<div class="flex-grow flex flex-col lg:flex-row">
+
+  <!-- الشريط الجانبي النحيف للأيقونات (Slim Icon Rail مثل الشريط الأيسر في الصورة) -->
+  <aside class="panel-surface border-b lg:border-b-0 lg:border-l px-3 py-2 lg:py-6 flex lg:flex-col items-center justify-around lg:justify-start gap-3 lg:w-16 shrink-0 z-20">
+    <!-- تبويب 1: خريطة كل شيء -->
+    <button onclick="switchMainTab('map')" id="rail-btn-map" class="rail-btn w-11 h-11 rounded-xl flex items-center justify-center transition bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20" title="خريطة كل شيء (15 مجالاً)">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+      </svg>
+    </button>
+
+    <!-- تبويب 2: منهجية المشاريع الـ 6 -->
+    <button onclick="switchMainTab('method')" id="rail-btn-method" class="rail-btn w-11 h-11 rounded-xl flex items-center justify-center transition text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10" title="منهجية بناء المشاريع (6 مراحل)">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+      </svg>
+    </button>
+
+    <!-- تبويب 3: مكتبة المصادر والكتب -->
+    <button onclick="switchMainTab('library')" id="rail-btn-library" class="rail-btn w-11 h-11 rounded-xl flex items-center justify-center transition text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10" title="مكتبة الكتب والكورسات المعتمدة">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+      </svg>
+    </button>
+
+    <!-- تبويب 4: تسلسل المشاريع الـ 10 -->
+    <button onclick="switchMainTab('projects')" id="rail-btn-projects" class="rail-btn w-11 h-11 rounded-xl flex items-center justify-center transition text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10" title="تسلسل المشاريع التطبيقية (10 مستويات)">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+      </svg>
+    </button>
+  </aside>
+
+  <!-- ======================================================================= -->
+  <!-- العرض الرئيسي 1: لوحة خريطة كل شيء (توسيع مساحة العمل بعد إزالة أوامر التحكم) -->
+  <!-- ======================================================================= -->
+  <main id="view-map" class="flex-grow p-4 sm:p-6 lg:p-8 flex flex-col gap-6">
+    <!-- العنوان الرئيسي وزر "+ استكشف مفهوماً عشوائياً" -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-4">
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--text-main);">
+          خريطة كل شيء في الميكاترونيكس
+        </h1>
+        <button onclick="openRandomConcept()" class="px-4 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm transition shadow-sm flex items-center gap-1.5">
+          <span>+ استكشف مفهوماً عشوائياً</span>
+        </button>
+      </div>
+      <span class="text-xs font-semibold" style="color: var(--text-sub);">
+        اضغط على أي بطاقة مفهوم لفتح الشرح التفصيلي المتدرج من الصفر
+      </span>
+    </div>
+
+    <!-- شريط التصفية السريع للأقسام والمفاهيم -->
+    <div class="panel-surface border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+        <span class="text-xs font-extrabold text-emerald-400">تصفية العرض:</span>
+
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+          <input type="checkbox" id="toggle-core" checked onchange="renderConceptCards()" class="sr-only peer">
+          <div class="relative w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-emerald-400 transition-colors">
+            <div class="w-3.5 h-3.5 bg-white rounded-full absolute top-0.5 right-0.5 peer-checked:-translate-x-5 transition-transform shadow-xs"></div>
+          </div>
+          <span class="text-xs sm:text-sm font-semibold" style="color: var(--text-main);">الأساسية (Core)</span>
+        </label>
+
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+          <input type="checkbox" id="toggle-adv" checked onchange="renderConceptCards()" class="sr-only peer">
+          <div class="relative w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-emerald-400 transition-colors">
+            <div class="w-3.5 h-3.5 bg-white rounded-full absolute top-0.5 right-0.5 peer-checked:-translate-x-5 transition-transform shadow-xs"></div>
+          </div>
+          <span class="text-xs sm:text-sm font-semibold" style="color: var(--text-main);">المتقدمة (Adv)</span>
+        </label>
+
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+          <input type="checkbox" id="toggle-mastered-only" onchange="renderConceptCards()" class="sr-only peer">
+          <div class="relative w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-emerald-400 transition-colors">
+            <div class="w-3.5 h-3.5 bg-white rounded-full absolute top-0.5 right-0.5 peer-checked:-translate-x-5 transition-transform shadow-xs"></div>
+          </div>
+          <span class="text-xs sm:text-sm font-semibold" style="color: var(--text-main);">المُتقَنة فقط ✓</span>
+        </label>
+      </div>
+
+      <div class="flex items-center gap-4 text-xs">
+        <span id="visible-count-indicator" class="font-extrabold text-emerald-400">12 مفهوم</span>
+        <button onclick="openResetDialog()" class="text-slate-400 hover:text-rose-400 underline transition">إعادة ضبط التقدم</button>
+      </div>
+    </div>
+
+    <!-- تخطيط العمودين: قائمة المجالات الـ 15 كاملة بالطول + شبكة المفاهيم -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+      <!-- العمود الأيمن: قائمة المجالات الـ 15 معروضة كاملة بالطول بدون تدوير داخلي -->
+      <div class="xl:col-span-4 panel-surface border rounded-2xl p-4 space-y-3 shadow-sm">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[11px] font-extrabold tracking-wider uppercase" style="color: var(--text-sub);">مجالات التخصص (15)</span>
+          <span class="text-[11px] font-bold text-emerald-400" id="total-concepts-label">155 مفهوماً</span>
+        </div>
+
+        <div id="domain-sidebar-list" class="flex flex-col gap-2">
+          <!-- تُملأ برمجياً -->
+        </div>
+      </div>
+
+      <!-- العمود الأوسط: الإطار المحدد للمفاهيم -->
+      <div class="xl:col-span-8 border rounded-2xl p-4 sm:p-6 space-y-5" style="border-color: var(--border-line); background-color: rgba(19, 30, 50, 0.35);">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span id="active-domain-subtitle" class="text-[11px] font-extrabold tracking-wider uppercase text-emerald-400 block">المجال المحدد</span>
+            <h2 id="active-domain-title" class="text-lg sm:text-xl font-extrabold" style="color: var(--text-main);">1. الرياضيات والفيزياء</h2>
+          </div>
+          <span id="active-domain-counter" class="px-3 py-1 rounded-full text-xs font-bold border" style="border-color: var(--border-line); color: var(--text-sub);">
+            0 / 12 مُتقَن
+          </span>
+        </div>
+
+        <!-- رسالة عند عدم وجود نتائج بحث -->
+        <div id="empty-search-state" class="hidden py-12 text-center space-y-3">
+          <p class="text-sm font-bold" style="color: var(--text-sub);">لا توجد مفاهيم تطابق الفلتر أو البحث الحالي.</p>
+          <button onclick="resetAllFilters()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold hover:bg-emerald-400 transition">إعادة عرض الكل</button>
+        </div>
+
+        <!-- شبكة البطاقات ثنائية الأعمدة -->
+        <div id="concept-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- تُملأ برمجياً -->
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- العرض 2: منهجية بناء أي مشروع من الصفر (6 مراحل)                       -->
+  <!-- ======================================================================= -->
+  <section id="view-method" class="hidden flex-grow p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b" style="border-color: var(--border-line);">
+      <div>
+        <span class="text-xs font-extrabold text-emerald-400">دورة حياة التصميم الهندسي</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold" style="color: var(--text-main);">ست مراحل لبناء أي مشروع ميكاترونيكس من الصفر</h2>
+      </div>
+      <button onclick="switchMainTab('map')" class="px-4 py-2 rounded-xl border text-xs font-bold hover:border-emerald-400 text-emerald-400 transition" style="border-color: var(--border-line);">
+        العودة للخريطة ←
+      </button>
+    </div>
+    <div id="method-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- العرض 3: مكتبة الكتب والكورسات المعتمدة                                 -->
+  <!-- ======================================================================= -->
+  <section id="view-library" class="hidden flex-grow p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b" style="border-color: var(--border-line);">
+      <div>
+        <span class="text-xs font-extrabold text-emerald-400">مراجع منتقاة بعناية</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold" style="color: var(--text-main);">مكتبة المصادر: أفضل الكتب والكورسات</h2>
+      </div>
+      <button onclick="switchMainTab('map')" class="px-4 py-2 rounded-xl border text-xs font-bold hover:border-emerald-400 text-emerald-400 transition" style="border-color: var(--border-line);">
+        العودة للخريطة ←
+      </button>
+    </div>
+    <div id="library-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- العرض 4: تسلسل المشاريع التطبيقية الـ 10                                -->
+  <!-- ======================================================================= -->
+  <section id="view-projects" class="hidden flex-grow p-4 sm:p-8 max-w-5xl w-full mx-auto space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b" style="border-color: var(--border-line);">
+      <div>
+        <span class="text-xs font-extrabold text-emerald-400">التدرج العملي بدون مواعيد</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold" style="color: var(--text-main);">تسلسل المشاريع التطبيقية الـ 10</h2>
+      </div>
+      <button onclick="switchMainTab('map')" class="px-4 py-2 rounded-xl border text-xs font-bold hover:border-emerald-400 text-emerald-400 transition" style="border-color: var(--border-line);">
+        العودة للخريطة ←
+      </button>
+    </div>
+    <div id="projects-cards-list" class="space-y-3"></div>
+  </section>
+
+</div>
+
+<!-- ========================================================================= -->
+<!-- نافذة القراءة التفصيلية للمفهوم (4 مستويات + مثال + تمرين)                -->
+<!-- ========================================================================= -->
+<div id="concept-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+  <div class="max-w-4xl mx-auto panel-surface border rounded-3xl shadow-2xl overflow-hidden animate-pop my-2 sm:my-6">
+    <!-- شريط التحكم العلوي للنافذة -->
+    <div class="px-5 sm:px-8 py-4 border-b flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-line); background-color: var(--bg-card);">
+      <button onclick="closeConceptModal()" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border text-xs font-bold hover:border-emerald-400 text-emerald-400 transition" style="border-color: var(--border-line);">
+        <span>→ إغلاق والعودة للوحة</span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="modal-prev-btn" onclick="stepModalConcept(-1)" class="px-3 py-1.5 rounded-xl border text-xs font-bold hover:border-emerald-400 disabled:opacity-35 transition" style="border-color: var(--border-line);">
+          السابق
+        </button>
+        <span id="modal-index-label" class="text-xs font-bold px-2" style="color: var(--text-sub);">1 / 155</span>
+        <button id="modal-next-btn" onclick="stepModalConcept(1)" class="px-3 py-1.5 rounded-xl border text-xs font-bold hover:border-emerald-400 disabled:opacity-35 transition" style="border-color: var(--border-line);">
+          التالي
+        </button>
+      </div>
+    </div>
+
+    <!-- محتوى الشرح المتدرج -->
+    <div class="p-6 sm:p-10 space-y-8">
+      <header class="pb-6 border-b space-y-3" style="border-color: var(--border-line);">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span id="modal-domain-tag" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">المجال</span>
+            <span id="modal-tier-tag" class="px-3 py-1 rounded-full text-xs font-bold">أساسي</span>
+          </div>
+
+          <button id="modal-master-toggle" onclick="toggleModalConceptMastered()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition">
+            تحديد كمُتقَن ✓
+          </button>
+        </div>
+
+        <h2 id="modal-title" class="text-2xl sm:text-3xl font-extrabold leading-snug" style="color: var(--text-main);">عنوان المفهوم</h2>
+        <p id="modal-desc" class="text-sm sm:text-base" style="color: var(--text-sub);">وصف مختصر</p>
+      </header>
+
+      <!-- المستوى 0: من الصفر -->
+      <section class="space-y-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-sm flex items-center justify-center shrink-0">0</span>
+          <h3 class="text-lg sm:text-xl font-extrabold" style="color: var(--text-main);">من الصفر — ما هو ببساطة؟</h3>
+        </div>
+        <div id="modal-l0" class="text-sm sm:text-base leading-loose pr-10" style="color: var(--text-main);"></div>
+        <div class="mr-10 p-4 sm:p-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-sm sm:text-base leading-loose">
+          <span class="font-extrabold text-emerald-400 text-xs block mb-1">💡 بالمثال اليومي البسيط:</span>
+          <div id="modal-analogy" style="color: var(--text-main);"></div>
+        </div>
+      </section>
+
+      <!-- المستوى 1: الأساس الهندسي -->
+      <section class="space-y-3 pt-5 border-t" style="border-color: var(--border-line);">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">1</span>
+          <h3 class="text-lg sm:text-xl font-extrabold" style="color: var(--text-main);">الأساس الهندسي: المبادئ والمعادلات</h3>
+        </div>
+        <div id="modal-l1" class="pr-10 space-y-3 text-sm sm:text-base leading-loose" style="color: var(--text-main);"></div>
+      </section>
+
+      <!-- المستوى 2: التطبيق العملي المتقدم -->
+      <section class="space-y-3 pt-5 border-t" style="border-color: var(--border-line);">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-teal-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">2</span>
+          <h3 class="text-lg sm:text-xl font-extrabold" style="color: var(--text-main);">التطبيق العملي المتقدم: في المشاريع الحقيقية</h3>
+        </div>
+        <div id="modal-l2" class="pr-10 space-y-3 text-sm sm:text-base leading-loose" style="color: var(--text-main);"></div>
+      </section>
+
+      <!-- المستوى 3: مستوى الاحتراف -->
+      <section class="space-y-3 pt-5 border-t" style="border-color: var(--border-line);">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-slate-700 text-emerald-300 font-extrabold text-sm flex items-center justify-center shrink-0">3</span>
+          <h3 class="text-lg sm:text-xl font-extrabold" style="color: var(--text-main);">مستوى الاحتراف والصناعة</h3>
+        </div>
+        <div id="modal-l3" class="pr-10 space-y-3 text-sm sm:text-base leading-loose" style="color: var(--text-main);"></div>
+      </section>
+
+      <!-- التمرين العملي -->
+      <section class="p-5 sm:p-6 rounded-2xl border border-emerald-400/35 bg-emerald-400/10 space-y-2">
+        <h4 class="text-base font-extrabold text-emerald-400">🛠️ تمرين عملي مقترح لتثبيت الفهم</h4>
+        <p id="modal-exercise" class="text-sm sm:text-base leading-loose" style="color: var(--text-main);"></p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة تأكيد إعادة ضبط التقدم (بديل آمن لـ confirm) -->
+<div id="reset-dialog" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="panel-surface border rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+    <h3 class="font-extrabold text-lg" style="color: var(--text-main);">إعادة ضبط التقدم المحفوظ</h3>
+    <p class="text-sm leading-relaxed" style="color: var(--text-sub);">
+      هل تريد مسح جميع علامات الإتقان والبدء من الصفر (0%)؟
+    </p>
+    <div class="flex items-center justify-end gap-3 pt-2">
+      <button onclick="closeResetDialog()" class="px-4 py-2 rounded-xl text-xs font-bold border" style="border-color: var(--border-line);">إلغاء</button>
+      <button onclick="confirmResetAll()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-500 transition">نعم، أعد الضبط</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================================
+// 1. أيقونات SVG نظيفة لكل مجال من المجالات الـ 15
+// =========================================================================
+const DOMAIN_ICONS = {
+  'math-physics': '<path d="M4 19h16M4 15l4-8 4 6 4-9 4 11"/>',
+  'analog-circuits': '<path d="M2 12h4l3-7 6 14 3-7h4"/>',
+  'digital-elec': '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9zM9 1v3m6-3v3M9 20v3m6-3v3M20 9h3m-3 6h3M1 9h3m-3 6h3"/>',
+  'power-elec': '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+  'embedded': '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M7 8h2m2 0h6M7 12h4"/>',
+  'sensors': '<path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9m14.2 0c3.9 3.9 3.9 10.3 0 14.2M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5m8.4 0c2.3 2.3 2.3 6.1 0 8.5"/><circle cx="12" cy="12" r="2"/>',
+  'actuators': '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  'control': '<path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6"/>',
+  'mechanics': '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+  'robotics': '<rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/>',
+  'automation': '<path d="M2 20h20M4 20V10l6 4V10l6 4V4h4v16"/>',
+  'software-tools': '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+  'iot-comms': '<path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>',
+  'ai-ml': '<path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z"/><path d="M6 10v2a6 6 0 0 0 12 0v-2M12 18v4m-4 0h8"/>',
+  'practical-skills': '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'
+};
+
+// =========================================================================
+// 2. البيانات الكاملة للمجالات الـ 15 وجميع المفاهيم الـ 155
+// =========================================================================
+const DOMAINS = [
+  {
+    id: 'math-physics', ar: '1. الرياضيات والفيزياء', en: 'Mathematics & Physics',
+    items: [
+      { id: 'linear-algebra', en: 'Linear Algebra', ar: 'الجبر الخطي والمصفوفات', tier: 'core', desc: 'تمثيل المتجهات والدوران والتحويلات الهندسية في الروبوتات.' },
+      { id: 'calculus', en: 'Calculus', ar: 'التفاضل والتكامل', tier: 'core', desc: 'معدلات التغير (السرعة والتسارع) والتراكم (المسافة والطاقة).' },
+      { id: 'diff-eq', en: 'Differential Equations', ar: 'المعادلات التفاضلية', tier: 'core', desc: 'وصف سلوك الأنظمة الديناميكية التي تتغير مع الزمن.' },
+      { id: 'laplace', en: 'Laplace Transform', ar: 'تحويل لابلاس', tier: 'core', desc: 'تحويل المعادلات التفاضلية إلى معادلات جبرية لتحليل التحكم.' },
+      { id: 'statistics', en: 'Statistics', ar: 'الإحصاء والاحتمالات', tier: 'core', desc: 'تحليل ضجيج الحساسات وحساب المتوسط والانحراف المعياري.' },
+      { id: 'statics', en: 'Statics', ar: 'علم السكون وتوازن القوى', tier: 'core', desc: 'حساب القوى والعزوم المؤثرة على الهياكل والأذرع وهي ثابتة.' },
+      { id: 'dynamics', en: 'Dynamics', ar: 'الديناميكا والحركة', tier: 'core', desc: 'دراسة العلاقة بين القوى والعزوم وبين التسارع والحركة الفعلية.' },
+      { id: 'fourier', en: 'Fourier Transform', ar: 'تحويل فورييه والترددات', tier: 'adv', desc: 'تفكيك الإشارات الزمنية إلى تردداتها لاكتشاف الاهتزازات.' },
+      { id: 'numerical', en: 'Numerical Methods', ar: 'الطرق العددية', tier: 'adv', desc: 'حل المعادلات التفاضلية والتكاملات برمجياً داخل المتحكمات.' },
+      { id: 'lagrangian', en: 'Lagrangian Mechanics', ar: 'ميكانيكا لاغرانج للطاقة', tier: 'adv', desc: 'اشتقاق معادلات الحركة للروبوتات متعددة المفاصل.' },
+      { id: 'electromag', en: 'Electromagnetism', ar: 'الكهرومغناطيسية', tier: 'adv', desc: 'توليد العزم في المحركات والتداخل الكهرومغناطيسي.' },
+      { id: 'thermo', en: 'Thermodynamics', ar: 'الديناميكا الحرارية', tier: 'adv', desc: 'حساب انتقال الحرارة وتبريد المحركات وعناصر القدرة.' }
+    ]
+  },
+  {
+    id: 'analog-circuits', ar: '2. الدوائر والإلكترونيات التناظرية', en: 'Analog Circuits',
+    items: [
+      { id: 'kvl-kcl', en: 'KVL / KCL', ar: 'قانونا كيرشوف للجهد والتيار', tier: 'core', desc: 'حساب توزيع الجهود والتيارات في أي شبكة كهربائية.' },
+      { id: 'thevenin', en: 'Thevenin', ar: 'نظرية ثيفنن للمكافئ الكهربائي', tier: 'core', desc: 'تبسيط أي دائرة معقدة إلى مصدر جهد ومقاومة مكافئة.' },
+      { id: 'rc-rl-rlc', en: 'RC / RL / RLC', ar: 'دوائر المقاومة والمكثف والملف', tier: 'core', desc: 'فهم ثابت الزمن والرنين ونمذجة ملفات المحركات.' },
+      { id: 'diodes', en: 'Diodes', ar: 'الدايودات والثنائيات', tier: 'core', desc: 'توجيه التيار في اتجاه واحد وحماية المتحكمات.' },
+      { id: 'bjt', en: 'BJT', ar: 'الترانزستور ثنائي القطبية', tier: 'core', desc: 'مفتاح ومكبر إلكتروني يعمل بالتيار للأحمال الصغيرة.' },
+      { id: 'mosfet', en: 'MOSFET', ar: 'ترانزستور الموسفت للقدرة', tier: 'core', desc: 'مفتاح إلكتروني عالي الكفاءة لتشغيل المحركات ذات التيار العالي.' },
+      { id: 'op-amp', en: 'Op-Amp', ar: 'المضخم العملياتي', tier: 'core', desc: 'تكبير وعزل وتكييف الإشارات الضعيفة القادمة من الحساسات.' },
+      { id: 'filters', en: 'Filters', ar: 'المرشحات الإلكترونية والرقمية', tier: 'core', desc: 'تنقية قراءات الحساسات من الضجيج عالي التردد.' },
+      { id: 'inst-amp', en: 'Instrumentation Amp', ar: 'مضخم الأجهزة الدقيق', tier: 'adv', desc: 'تكبير الفروق الدقيقة جداً من خلايا الوزن مع رفض التشويش.' },
+      { id: 'oscillators', en: 'Oscillators', ar: 'المذبذبات ومولدات النبض', tier: 'adv', desc: 'توليد إشارات الساعة والترددات المرجعية المستقرة.' },
+      { id: 'noise-ground', en: 'Noise & Grounding', ar: 'عزل الضجيج وتصميم الأرضي', tier: 'adv', desc: 'فصل مسارات القدرة عن الإشارات الدقيقة لمنع التشويش.' },
+      { id: 'emi-emc', en: 'EMI / EMC', ar: 'التوافق الكهرومغناطيسي', tier: 'adv', desc: 'تصميم الدوائر بحيث لا تشوش على غيرها ولا تتأثر بالخارج.' }
+    ]
+  },
+  {
+    id: 'digital-elec', ar: '3. الإلكترونيات الرقمية', en: 'Digital Electronics',
+    items: [
+      { id: 'logic-gates', en: 'Logic Gates', ar: 'البوابات المنطقية', tier: 'core', desc: 'العمليات المنطقية الأساسية (AND, OR, NOT, XOR).' },
+      { id: 'flip-flops', en: 'Flip-Flops', ar: 'القلابات والذاكرة الأولية', tier: 'core', desc: 'تخزين بت واحد من البيانات ومزامنة الإشارات.' },
+      { id: 'counters', en: 'Counters', ar: 'العدادات ومسجلات الإزاحة', tier: 'core', desc: 'عدّ النبضات وتوسيع منافذ الإدخال والإخراج.' },
+      { id: 'state-machines', en: 'State Machines', ar: 'آلات الحالة المحدودة (FSM)', tier: 'core', desc: 'تنظيم منطق عمل الروبوت إلى حالات وانتقالات محكومة.' },
+      { id: 'adc-dac', en: 'ADC / DAC', ar: 'المحولات التناظرية والرقمية', tier: 'core', desc: 'تحويل جهود الحساسات المستمرة إلى أرقام والعكس.' },
+      { id: 'fpga', en: 'FPGA', ar: 'مصفوفات البوابات القابلة للبرمجة', tier: 'adv', desc: 'معالجة رقمية متوازية فائقة السرعة على مستوى العتاد.' },
+      { id: 'verilog-vhdl', en: 'Verilog / VHDL', ar: 'لغات وصف العتاد الرقمي', tier: 'adv', desc: 'تصميم الدوائر الرقمية المخصصة لشرائح FPGA.' }
+    ]
+  },
+  {
+    id: 'power-elec', ar: '4. إلكترونيات القدرة', en: 'Power Electronics',
+    items: [
+      { id: 'rectifiers', en: 'Rectifiers', ar: 'مقومات التيار المتردد', tier: 'core', desc: 'تحويل التيار المتردد إلى تيار مستمر لتغذية الدوائر.' },
+      { id: 'ldo', en: 'LDO', ar: 'منظمات الجهد الخطية', tier: 'core', desc: 'توفير جهد ثابت ونظيف جداً للحساسات والمتحكمات.' },
+      { id: 'buck-boost', en: 'Buck / Boost', ar: 'محولات الجهد النبضية', tier: 'core', desc: 'خفض أو رفع الجهد بكفاءة تتجاوز 90% دون حرارة عالية.' },
+      { id: 'h-bridge', en: 'H-Bridge', ar: 'جسور قيادة المحركات', tier: 'core', desc: 'التحكم في اتجاه دوران محرك التيار المستمر وسرعته.' },
+      { id: 'batteries', en: 'Batteries', ar: 'البطاريات وحسابات الطاقة', tier: 'core', desc: 'اختيار بطاريات LiPo و Li-ion وحساب السعة ومعدل التفريغ.' },
+      { id: 'gate-drivers', en: 'Gate Drivers', ar: 'دوائر قيادة بوابات الموسفت', tier: 'adv', desc: 'توفير تيار لحظي عالٍ لشحن وتفريغ بوابات الموسفت بسرعة.' },
+      { id: 'bms', en: 'BMS', ar: 'أنظمة إدارة وحماية البطاريات', tier: 'adv', desc: 'موازنة الخلايا وحماية حزم البطاريات من الشحن الزائد.' },
+      { id: 'motor-drives', en: 'Motor Drives', ar: 'مغيرات السرعة الصناعية', tier: 'adv', desc: 'وحدات قدرة متكاملة للتحكم بعزم وسرعة المحركات.' },
+      { id: 'foc', en: 'FOC', ar: 'التحكم الموجه بالمجال', tier: 'adv', desc: 'التحكم الناعم وعالي الكفاءة في عزم وسرعة محركات BLDC.' },
+      { id: 'thermal-design', en: 'Thermal Design', ar: 'التصميم الحراري والمشتتات', tier: 'adv', desc: 'حساب تبديد الحرارة واختيار المشتتات الحرارية.' },
+      { id: 'isolation', en: 'Isolation', ar: 'العزل الكهربائي والبصري', tier: 'adv', desc: 'فصل دوائر التحكم المنخفضة عن الجهود العالية.' }
+    ]
+  },
+  {
+    id: 'embedded', ar: '5. المتحكمات والأنظمة المدمجة', en: 'Embedded Systems',
+    items: [
+      { id: 'c-cpp', en: 'C / C++', ar: 'برمجة C و C++ للأنظمة المدمجة', tier: 'core', desc: 'اللغة الأساسية لكتابة برامج سريعة تتحكم مباشرة في العتاد.' },
+      { id: 'interrupts', en: 'Interrupts', ar: 'المقاطعات الفورية', tier: 'core', desc: 'الاستجابة اللحظية للأحداث الحرجة دون انتظار الحلقة الرئيسية.' },
+      { id: 'timers', en: 'Timers', ar: 'المؤقتات العتادية', tier: 'core', desc: 'توليد إشارات PWM دقيقة وتشغيل حلقات التحكم في أزمنة ثابتة.' },
+      { id: 'dma', en: 'DMA', ar: 'الوصول المباشر للذاكرة', tier: 'core', desc: 'نقل البيانات بين الحساسات والذاكرة دون إشغال المعالج.' },
+      { id: 'uart', en: 'UART', ar: 'الاتصال التسلسلي غير المتزامن', tier: 'core', desc: 'تبادل البيانات بين المتحكم والحاسوب أو وحدات GPS.' },
+      { id: 'spi', en: 'SPI', ar: 'واجهة الاتصال المحيطية السريعة', tier: 'core', desc: 'نقل البيانات بسرعة عالية إلى الشاشات والذاكرة والحساسات.' },
+      { id: 'i2c', en: 'I2C', ar: 'ناقل الاتصال ثنائي الأسلاك', tier: 'core', desc: 'ربط عشرات الحساسات على سلكين فقط (SDA و SCL).' },
+      { id: 'can', en: 'CAN', ar: 'ناقل شبكات المركبات والمصانع', tier: 'core', desc: 'بروتوكول اتصال صناعي منيع ضد الضجيج لربط وحدات الروبوت.' },
+      { id: 'rtos', en: 'RTOS', ar: 'أنظمة التشغيل في الزمن الحقيقي', tier: 'core', desc: 'تقسيم البرنامج إلى مهام متوازية بأولويات مثل FreeRTOS.' },
+      { id: 'debugging', en: 'Debugging', ar: 'تتبع الأخطاء بالمصحح العتادي', tier: 'core', desc: 'إيقاف الكود داخل المعالج وفحص المتغيرات باستخدام ST-Link.' },
+      { id: 'usb', en: 'USB', ar: 'بروتوكول الناقل التسلسلي العام', tier: 'adv', desc: 'بناء أجهزة مدمجة تتصل بالحاسوب كمنفذ بيانات قياسي.' },
+      { id: 'ethernet', en: 'Ethernet', ar: 'الشبكات السلكية المدمجة', tier: 'adv', desc: 'ربط المتحكمات بالشبكات المحلية الصناعية بسرعة عالية.' },
+      { id: 'bootloader', en: 'Bootloader', ar: 'محمل الإقلاع وتحديث البرامج', tier: 'adv', desc: 'تحديث كود المتحكم بأمان دون مبرمجة خارجية.' },
+      { id: 'low-power', en: 'Low Power', ar: 'تصميم الأنظمة منخفضة الاستهلاك', tier: 'adv', desc: 'استخدام أوضاع السكون لإطالة عمر البطاريات.' },
+      { id: 'embedded-linux', en: 'Embedded Linux', ar: 'أنظمة لينكس المدمجة', tier: 'adv', desc: 'تشغيل أنظمة معقدة مثل Raspberry Pi للرؤية والروبوتات.' },
+      { id: 'unit-testing', en: 'Unit Testing', ar: 'اختبار الوحدات البرمجية', tier: 'adv', desc: 'التحقق التلقائي من صحة الخوارزميات قبل تحميلها على العتاد.' },
+      { id: 'misra-c', en: 'MISRA C', ar: 'معايير كتابة الكود الآمن', tier: 'adv', desc: 'قواعد صارمة لتجنب أخطاء الذاكرة في الأنظمة الحرجة.' }
+    ]
+  },
+  {
+    id: 'sensors', ar: '6. الحساسات', en: 'Sensors',
+    items: [
+      { id: 'encoder', en: 'Encoder', ar: 'المشفّرات الدورانية والخطية', tier: 'core', desc: 'قياس زاوية دوران المحرك وسرعته واتجاهه بدقة عالية.' },
+      { id: 'imu', en: 'IMU', ar: 'وحدة القياس بالقصور الذاتي', tier: 'core', desc: 'دمج التسارع والجيروسكوب لقياس ميلان واتجاه الروبوت.' },
+      { id: 'ultrasonic', en: 'Ultrasonic', ar: 'حساسات المسافة فوق الصوتية', tier: 'core', desc: 'قياس المسافة وتجنب العوائق بالموجات الصوتية.' },
+      { id: 'temperature', en: 'Temperature', ar: 'حساسات الحرارة', tier: 'core', desc: 'مراقبة حرارة المحركات والبطاريات والبيئة.' },
+      { id: 'current-sensor', en: 'Current Sensor', ar: 'حساسات قياس التيار', tier: 'core', desc: 'قياس تيار المحركات لحمايتها والتحكم في العزم.' },
+      { id: 'load-cell', en: 'Load Cell', ar: 'خلايا الوزن ومقاييس الانفعال', tier: 'core', desc: 'قياس القوى والأوزان بدقة عالية عبر قنطرة ويتستون.' },
+      { id: 'lidar', en: 'LiDAR', ar: 'الماسح الضوئي بالليزر', tier: 'adv', desc: 'رسم خرائط ثنائية وثلاثية الأبعاد للمحيط بدقة سنتيمترية.' },
+      { id: 'camera', en: 'Camera', ar: 'حساسات الرؤية والتصوير', tier: 'adv', desc: 'التقاط الصور والفيديو لتتبع الأجسام والملاحة.' },
+      { id: 'thermocouple', en: 'Thermocouple', ar: 'المزدوجات الحرارية الصناعية', tier: 'adv', desc: 'قياس درجات الحرارة العالية جداً في العمليات الصناعية.' },
+      { id: 'calibration', en: 'Calibration', ar: 'معايرة الحساسات وتصحيح الانحراف', tier: 'adv', desc: 'إزالة الأخطاء المنهجية وضبط منحنى استجابة الحساس.' }
+    ]
+  },
+  {
+    id: 'actuators', ar: '7. المشغّلات', en: 'Actuators',
+    items: [
+      { id: 'dc-motor', en: 'DC Motor', ar: 'محركات التيار المستمر', tier: 'core', desc: 'المحرك الأكثر مرونة للعجلات والأذرع مع Encoder و PID.' },
+      { id: 'servo', en: 'Servo', ar: 'محركات السيرفو', tier: 'core', desc: 'وحدة متكاملة تحتوي محركاً وتروساً وحساس زاوية.' },
+      { id: 'stepper', en: 'Stepper', ar: 'المحركات الخطوية', tier: 'core', desc: 'تتحرك بخطوات زاوية دقيقة جداً بدون حاجة لحساس موضع.' },
+      { id: 'bldc', en: 'BLDC', ar: 'المحركات عديمة الفرش', tier: 'core', desc: 'كفاءة عالية وعمر طويل وقدرة كبيرة نسبة للوزن.' },
+      { id: 'solenoid', en: 'Solenoid', ar: 'الملفات اللولبية والصمامات', tier: 'core', desc: 'توليد حركة خطية سريعة للدفع أو السحب أو فتح الصمامات.' },
+      { id: 'relay', en: 'Relay', ar: 'المرحلات والقواطع الكهرومغناطيسية', tier: 'core', desc: 'فصل وتشغيل الأحمال الكهربائية الكبيرة بعزل تام.' },
+      { id: 'pneumatic', en: 'Pneumatic', ar: 'المشغلات الهوائية', tier: 'adv', desc: 'استخدام الهواء المضغوط لتوليد حركة خطية سريعة في المصانع.' },
+      { id: 'hydraulic', en: 'Hydraulic', ar: 'المشغلات الهيدروليكية', tier: 'adv', desc: 'استخدام السوائل المضغوطة لتوليد قوى هائلة.' },
+      { id: 'piezo', en: 'Piezo', ar: 'المشغلات الكهروضغطية الدقيقة', tier: 'adv', desc: 'تحقيق إزاحات مجهرية بدقة النانومتر.' }
+    ]
+  },
+  {
+    id: 'control', ar: '8. نظرية التحكم', en: 'Control Theory',
+    items: [
+      { id: 'modeling', en: 'Modeling', ar: 'النمذجة الرياضية للأنظمة', tier: 'core', desc: 'كتابة المعادلات الفيزيائية التي تصف سلوك المحرك أو الذراع.' },
+      { id: 'transfer-function', en: 'Transfer Function', ar: 'دالة التحويل', tier: 'core', desc: 'تمثيل العلاقة بين مدخل النظام ومخرجه في مجال لابلاس.' },
+      { id: 'block-diagram', en: 'Block Diagram', ar: 'مخطط الكتل وتبسيطه', tier: 'core', desc: 'رسم هندسي يوضح تدفق الإشارات وحلقات التغذية الراجعة.' },
+      { id: 'stability', en: 'Stability', ar: 'تحليل استقرار الأنظمة', tier: 'core', desc: 'التأكد من أن النظام سيعود لتوازنه ولن يتذبذب بلا نهاية.' },
+      { id: 'pid', en: 'PID', ar: 'خوارزمية التحكم PID', tier: 'core', desc: 'أشهر متحكم صناعي يجمع التصحيح التناسبي والتكاملي والتفاضلي.' },
+      { id: 'root-locus', en: 'Root Locus', ar: 'المحل الهندسي للجذور', tier: 'core', desc: 'رسم مسار أقطاب النظام عند تغيير كسب المتحكم.' },
+      { id: 'bode', en: 'Bode', ar: 'مخطط بود للاستجابة الترددية', tier: 'core', desc: 'قياس هوامش الأمان ومدى تحمل النظام للتأخير.' },
+      { id: 'state-space', en: 'State-Space', ar: 'تمثيل فضاء الحالة', tier: 'adv', desc: 'نموذج مصفوفي حديث للتحكم في الأنظمة متعددة المداخل والمخارج.' },
+      { id: 'lqr', en: 'LQR', ar: 'المنظم التربيعي الخطي الأمثل', tier: 'adv', desc: 'حساب مصفوفة التحكم المثلى بين الدقة واستهلاك الطاقة.' },
+      { id: 'observers', en: 'Observers', ar: 'مقدّرات الحالة ومراقب لونبرغر', tier: 'adv', desc: 'تقدير المتغيرات الداخلية غير المقاسة برمجياً.' },
+      { id: 'kalman-filter', en: 'Kalman Filter', ar: 'مرشح كالمان لتقدير الحالة', tier: 'adv', desc: 'دمج النموذج الرياضي مع الحساسات المشوشة لأدق تقدير.' },
+      { id: 'mpc', en: 'MPC', ar: 'التحكم التنبؤي النموذجي', tier: 'adv', desc: 'التنبؤ بمستقبل النظام واختيار القرار الأمثل مع احترام القيود.' },
+      { id: 'z-transform', en: 'Z-Transform', ar: 'تحويل Z للتحكم الرقمي', tier: 'adv', desc: 'تصميم وتحليل المتحكمات الرقمية في الزمن المتقطع.' },
+      { id: 'nonlinear-control', en: 'Nonlinear Control', ar: 'التحكم في الأنظمة غير الخطية', tier: 'adv', desc: 'تقنيات متقدمة للتحكم في الروبوتات رغم تغير الأحمال.' },
+      { id: 'system-identification', en: 'System Identification', ar: 'تعريف النظام من البيانات', tier: 'adv', desc: 'استنتاج النموذج الرياضي للنظام من قياسات الدخل والخرج.' }
+    ]
+  },
+  {
+    id: 'mechanics', ar: '9. الميكانيك والتصميم', en: 'Mechanics & Design',
+    items: [
+      { id: 'statics-mech', en: 'Statics', ar: 'تحليل القوى والإجهادات الساكنة', tier: 'core', desc: 'التأكد من أن الهياكل والوصلات تتحمل الأوزان دون كسر.' },
+      { id: 'kinematics', en: 'Kinematics', ar: 'علم الحركة المجردة', tier: 'core', desc: 'دراسة مواضع وسرعات وتسارعات الأجزاء المتحركة.' },
+      { id: 'gears', en: 'Gears', ar: 'التروس ونسب التخفيض', tier: 'core', desc: 'مضاعفة عزم المحرك وتخفيض سرعته باستخدام التروس والسيور.' },
+      { id: 'bearings', en: 'Bearings', ar: 'المحامل والرولمان بلي', tier: 'core', desc: 'تقليل الاحتكاك وحمل القوى على الأعمدة الدوارة.' },
+      { id: 'shafts', en: 'Shafts', ar: 'الأعمدة والقارنات الميكانيكية', tier: 'core', desc: 'نقل العزم من المحرك إلى الحمل مع استيعاب الانحرافات.' },
+      { id: 'materials', en: 'Materials', ar: 'اختيار المواد الهندسية', tier: 'core', desc: 'المقارنة بين الألمنيوم والفولاذ والبلاستيك الهندسي.' },
+      { id: 'cad', en: 'CAD', ar: 'النمذجة ثلاثية الأبعاد', tier: 'core', desc: 'رسم الأجزاء وتجميعها افتراضياً على Fusion 360 أو SolidWorks.' },
+      { id: '3d-printing', en: '3D Printing', ar: 'الطباعة ثلاثية الأبعاد', tier: 'core', desc: 'تصميم الأجزاء القابلة للطباعة السريعة مع مراعاة الطبقات.' },
+      { id: 'tolerances', en: 'Tolerances', ar: 'السماحيات والخلوصات الهندسية', tier: 'core', desc: 'ترك خلوص مناسب حتى تدخل القطع والمحامل بدقة.' },
+      { id: 'mechanisms', en: 'Mechanisms', ar: 'الآليات الميكانيكية والروابط', tier: 'adv', desc: 'تحويل الحركة الدورانية إلى خطية أو ترددية.' },
+      { id: 'fea', en: 'FEA', ar: 'تحليل العناصر المحدودة', tier: 'adv', desc: 'محاكاة توزيع الإجهادات والتشوهات على الهيكل قبل تصنيعه.' },
+      { id: 'gdt', en: 'GD&T', ar: 'الأبعاد والتفاوتات الهندسية', tier: 'adv', desc: 'اللغة القياسية لتحديد دقة السطوح والثقوب لورش التصنيع.' },
+      { id: 'cnc', en: 'CNC', ar: 'التشغيل بالتحكم الرقمي CNC', tier: 'adv', desc: 'تصميم قطع معدنية دقيقة قابلة للتشغيل بالماكينات.' },
+      { id: 'sheet-metal', en: 'Sheet Metal', ar: 'تصميم الصفائح المعدنية', tier: 'adv', desc: 'تصميم هياكل وصناديق معدنية متينة عبر القص والثني.' },
+      { id: 'vibration', en: 'Vibration', ar: 'الاهتزازات الميكانيكية وعزلها', tier: 'adv', desc: 'تجنب ترددات الرنين وعزل الحساسات عن اهتزاز المحركات.' }
+    ]
+  },
+  {
+    id: 'robotics', ar: '10. الروبوتات', en: 'Robotics',
+    items: [
+      { id: 'forward-kinematics', en: 'Forward Kinematics', ar: 'الحركة الأمامية للأذرع', tier: 'core', desc: 'حساب موقع يد الروبوت انطلاقاً من زوايا مفاصله المعروفة.' },
+      { id: 'inverse-kinematics', en: 'Inverse Kinematics', ar: 'الحركة العكسية للأذرع', tier: 'core', desc: 'حساب زوايا المفاصل المطلوبة للوصول لنقطة محددة في الفضاء.' },
+      { id: 'mobile-robots', en: 'Mobile Robots', ar: 'الروبوتات المتنقلة ونماذج العجلات', tier: 'core', desc: 'حساب حركة العربات ذات الدفع التفاضلي والعجلات الشاملة.' },
+      { id: 'jacobian', en: 'Jacobian', ar: 'مصفوفة جاكوبي للسرعات والعزوم', tier: 'adv', desc: 'ربط سرعات المفاصل بسرعة نهاية الذراع وتحديد نقاط التفرد.' },
+      { id: 'trajectory-planning', en: 'Trajectory Planning', ar: 'تخطيط المسار الزمني الناعم', tier: 'adv', desc: 'توليد حركة سلسة بتسارع مضبوط لمنع الاهتزاز.' },
+      { id: 'path-planning', en: 'Path Planning', ar: 'خوارزميات إيجاد الطريق (A* / RRT)', tier: 'adv', desc: 'إيجاد أقصر مسار آمن للروبوت وتجنب العوائق.' },
+      { id: 'slam', en: 'SLAM', ar: 'بناء الخرائط وتحديد الموقع آنياً', tier: 'adv', desc: 'تمكين الروبوت من رسم خريطة لمكان مجهول ومعرفة موقعه.' },
+      { id: 'ros-2', en: 'ROS 2', ar: 'نظام تشغيل الروبوتات ROS 2', tier: 'adv', desc: 'الإطار البرمجي القياسي لربط عقد الحساسات والتحكم والرؤية.' },
+      { id: 'sensor-fusion', en: 'Sensor Fusion', ar: 'دمج بيانات الحساسات', tier: 'adv', desc: 'دمج قراءات IMU و Encoder و LiDAR لموقع عالي الدقة.' },
+      { id: 'computer-vision-rob', en: 'Computer Vision', ar: 'الرؤية الحاسوبية للروبوتات', tier: 'adv', desc: 'توجيه الأذرع والعربات بالاعتماد على الكاميرات.' }
+    ]
+  },
+  {
+    id: 'automation', ar: '11. الأتمتة الصناعية', en: 'Industrial Automation',
+    items: [
+      { id: 'plc', en: 'PLC', ar: 'المتحكمات المنطقية القابلة للبرمجة', tier: 'core', desc: 'حواسيب صناعية شديدة التحمل تدير خطوط الإنتاج.' },
+      { id: 'ladder-logic', en: 'Ladder Logic', ar: 'البرمجة السلمية PLC', tier: 'core', desc: 'لغة برمجة رسومية تحاكي مخططات المرحلات الصناعية.' },
+      { id: 'hmi', en: 'HMI', ar: 'واجهات التفاعل بين الإنسان والآلة', tier: 'core', desc: 'شاشات التحكم الصناعية لمراقبة الآلة وعرض الأعطال.' },
+      { id: 'modbus', en: 'Modbus', ar: 'بروتوكول الاتصال الصناعي مودباس', tier: 'core', desc: 'ربط PLC بالحساسات ومغيرات السرعة عبر RS485.' },
+      { id: 'pneumatics', en: 'Pneumatics', ar: 'الدوائر الكهروهوائية الصناعية', tier: 'core', desc: 'تصميم أنظمة الأسطوانات والصمامات الهوائية.' },
+      { id: 'scada', en: 'SCADA', ar: 'أنظمة المراقبة والتحكم الإشرافي', tier: 'adv', desc: 'مراقبة وإدارة مصنع كامل من غرفة تحكم مركزية.' },
+      { id: 'ethercat', en: 'EtherCAT', ar: 'شبكات الإيثرنت الصناعية الفورية', tier: 'adv', desc: 'اتصال صناعي فائق السرعة لمزامنة المحركات.' },
+      { id: 'profibus', en: 'Profibus', ar: 'شبكات الحقل الصناعية', tier: 'adv', desc: 'ربط الأجهزة الميدانية في المصانع وأنظمة سيمنز.' },
+      { id: 'opc-ua', en: 'OPC UA', ar: 'بروتوكول تبادل البيانات الصناعي', tier: 'adv', desc: 'نقل البيانات الصناعية بأمان بين الآلات والسحابة.' },
+      { id: 'functional-safety', en: 'Functional Safety', ar: 'السلامة الوظيفية في المصانع', tier: 'adv', desc: 'تصميم دوائر إيقاف الطوارئ والستائر الضوئية.' },
+      { id: 'industry-4', en: 'Industry 4.0', ar: 'الثورة الصناعية الرابعة والتوأم الرقمي', tier: 'adv', desc: 'ربط المصانع بالبيانات الضخمة والمحاكاة الحية.' }
+    ]
+  },
+  {
+    id: 'software-tools', ar: '12. البرمجة والأدوات', en: 'Programming & Tools',
+    items: [
+      { id: 'python', en: 'Python', ar: 'لغة بايثون للحسابات والروبوتات', tier: 'core', desc: 'أداة سريعة لتحليل البيانات ورسم المنحنيات وبرمجة ROS.' },
+      { id: 'matlab', en: 'MATLAB', ar: 'ماتلاب للتحليل والمحاكاة', tier: 'core', desc: 'البيئة الهندسية الأشهر لحساب المصفوفات وتصميم التحكم.' },
+      { id: 'simulink', en: 'Simulink', ar: 'سيميولينك لنمذجة الأنظمة', tier: 'core', desc: 'محاكاة الأنظمة الفيزيائية ودوائر التحكم بالكتل.' },
+      { id: 'git', en: 'Git', ar: 'إدارة الإصدارات وحفظ المشاريع', tier: 'core', desc: 'تتبع كل تعديل في الكود والرجوع لأي نسخة سابقة.' },
+      { id: 'linux', en: 'Linux', ar: 'أساسيات لينكس وسطر الأوامر', tier: 'core', desc: 'البيئة الأساسية لتشغيل ROS 2 والحواسيب المدمجة.' },
+      { id: 'ci-cd', en: 'CI / CD', ar: 'التكامل والاختبار المستمر', tier: 'adv', desc: 'أتمتة بناء واختبار الكود تلقائياً عند كل تحديث.' },
+      { id: 'docker', en: 'Docker', ar: 'الحاويات البرمجية للروبوتات', tier: 'adv', desc: 'تغليف بيئة العمل والمكتبات لتعمل بنفس الطريقة على أي جهاز.' },
+      { id: 'data-analysis', en: 'Data Analysis', ar: 'تحليل بيانات الاختبار والقياس', tier: 'adv', desc: 'استخراج المؤشرات الهندسية من سجلات التجارب الطويلة.' }
+    ]
+  },
+  {
+    id: 'iot-comms', ar: '13. الاتصالات وإنترنت الأشياء', en: 'Communications & IoT',
+    items: [
+      { id: 'wifi', en: 'WiFi', ar: 'الشبكات اللاسلكية WiFi', tier: 'core', desc: 'ربط المتحكمات مثل ESP32 بالشبكة المحلية ولوحات الويب.' },
+      { id: 'bluetooth-le', en: 'Bluetooth LE', ar: 'البلوتوث منخفض الطاقة', tier: 'core', desc: 'التحكم بالمشروع من الهاتف الذكي باستهلاك بطارية ضئيل.' },
+      { id: 'mqtt', en: 'MQTT', ar: 'بروتوكول رسائل إنترنت الأشياء', tier: 'core', desc: 'نقل قراءات الحساسات وأوامر التحكم بسرعة وخفة عبر الإنترنت.' },
+      { id: 'lora', en: 'LoRa', ar: 'الاتصال اللاسلكي بعيد المدى', tier: 'adv', desc: 'إرسال بيانات الحساسات لمسافات تصل لعدة كيلومترات.' },
+      { id: 'cloud', en: 'Cloud', ar: 'المنصات السحابية ولوحات المراقبة', tier: 'adv', desc: 'تخزين وعرض بيانات الأسطول الهندسي عن بُعد.' },
+      { id: 'ota-updates', en: 'OTA Updates', ar: 'التحديث البرمجي عن بُعد', tier: 'adv', desc: 'تحديث برنامج المتحكم لاسلكياً دون فك الجهاز.' },
+      { id: 'cybersecurity', en: 'Cybersecurity', ar: 'الأمن السيبراني للأجهزة المدمجة', tier: 'adv', desc: 'تشفير الاتصالات وحماية الأنظمة المتصلة من الاختراق.' }
+    ]
+  },
+  {
+    id: 'ai-ml', ar: '14. الذكاء الاصطناعي', en: 'Artificial Intelligence',
+    items: [
+      { id: 'machine-learning', en: 'Machine Learning', ar: 'تعلم الآلة والصيانة التنبؤية', tier: 'adv', desc: 'اكتشاف أنماط الأعطال في المحركات قبل حدوث التوقف.' },
+      { id: 'tinyml', en: 'TinyML', ar: 'الذكاء الاصطناعي على المتحكمات', tier: 'adv', desc: 'تشغيل نماذج التعرف الذكي مباشرة على ESP32 أو STM32.' },
+      { id: 'computer-vision-ai', en: 'Computer Vision', ar: 'الرؤية الحاسوبية ومعالجة الصور', tier: 'adv', desc: 'التعرف على الأجسام والألوان والعيوب الصناعية بالكاميرا.' },
+      { id: 'reinforcement-learning', en: 'Reinforcement Learning', ar: 'التعلم المعزز للتحكم والروبوتات', tier: 'adv', desc: 'تدريب الروبوتات على المشي أو الإمساك عبر المحاكاة.' }
+    ]
+  },
+  {
+    id: 'practical-skills', ar: '15. المهارات العملية والمهنية', en: 'Practical & Professional Skills',
+    items: [
+      { id: 'soldering', en: 'Soldering', ar: 'اللحام الإلكتروني الاحترافي', tier: 'core', desc: 'تنفيذ وصلات إلكترونية متينة ونظيفة للعناصر التقليدية والسطحية.' },
+      { id: 'multimeter', en: 'Multimeter', ar: 'استخدام الأفوميتر وتشخيص الأعطال', tier: 'core', desc: 'فحص الاستمرارية والجهود والتيارات لاكتشاف أعطال الدوائر.' },
+      { id: 'oscilloscope', en: 'Oscilloscope', ar: 'راسم الإشارة وتحليل الموجات', tier: 'core', desc: 'رؤية شكل إشارات PWM والضجيج الكهربائي بالعين.' },
+      { id: 'logic-analyzer', en: 'Logic Analyzer', ar: 'محلل الإشارات الرقمية', tier: 'core', desc: 'فك تشفير حزم بيانات I2C و SPI و UART لمعرفة سبب الخلل.' },
+      { id: 'pcb-design', en: 'PCB Design', ar: 'تصميم اللوحات المطبوعة (KiCad)', tier: 'core', desc: 'تحويل الدائرة من أسلاك التجارب إلى لوحة إلكترونية موثوقة.' },
+      { id: 'documentation', en: 'Documentation', ar: 'التوثيق الهندسي وكتابة التقارير', tier: 'core', desc: 'توثيق الحسابات والمخططات والكود بحيث يسهل صيانة المشروع.' },
+      { id: 'safety', en: 'Safety', ar: 'السلامة الكهربائية والمخبرية', tier: 'core', desc: 'حماية النفس والمعدات عند التعامل مع البطاريات والجهود العالية.' },
+      { id: 'project-management', en: 'Project Management', ar: 'إدارة المشاريع الهندسية', tier: 'adv', desc: 'تقسيم المشروع إلى مراحل واختبارات مرحلية وإدارة الموارد.' },
+      { id: 'iso-iec', en: 'ISO / IEC Standards', ar: 'المعايير والمواصفات القياسية', tier: 'adv', desc: 'الالتزام بالمعايير الهندسية العالمية للسلامة والجودة.' },
+      { id: 'reliability-testing', en: 'Reliability Testing', ar: 'اختبارات الموثوقية والتحمل', tier: 'adv', desc: 'اختبار النظام تحت الحرارة والاهتزاز والتشغيل المستمر.' },
+      { id: 'cost-analysis', en: 'Cost Analysis', ar: 'تحليل التكلفة وقائمة المواد (BOM)', tier: 'adv', desc: 'موازنة الأداء الهندسي مع تكلفة القطع وتوفرها.' }
+    ]
+  }
+];
+
+// =========================================================================
+// 3. الشروحات العميقة للمفاهيم + مولد الشرح المتدرج لجميع الـ 155 مفهوماً
+// =========================================================================
+const DEEP_ARTICLES = {
+  'pid': {
+    l0: 'خوارزمية PID هي أشهر طريقة في الهندسة لجعل النظام يصل إلى هدفه بدقة ويثبت عنده. يقوم المتحكم بقياس القيمة الحالية باستمرار (مثل سرعة محرك أو زاوية ذراع)، ويحسب الفرق بينها وبين الهدف (الخطأ)، ثم يجمع ثلاثة تصحيحات ذكية (تناسبي P، تكاملي I، تفاضلي D) لتحريك المشغّل بنعومة دون اهتزاز.',
+    analogy: 'تخيل أنك تقود سيارة وتريد الثبات على سرعة 100 كم/ساعة: تضغط دواسة الوقود بقوة أكبر كلما كنت أبطأ من 100 (هذا هو P). وإذا بقيت على سرعة 98 بسبب صعود طريق مائل لفترة طويلة، تزيد الضغط تدريجياً حتى تصل لـ 100 تماماً (هذا هو I). وعندما تقترب بسرعة من 100، ترفع قدمك قبل الوصول حتى لا تتجاوزها (هذا هو D).',
+    l1: `<p>نعرّف الخطأ <code class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-mono text-xs">e(t) = Target - Measured</code>، وتكون معادلة الخرج:</p>
+         <pre class="code-ltr p-3.5 rounded-xl bg-slate-950 text-emerald-300 border border-slate-800 text-xs sm:text-sm overflow-x-auto">output = Kp * e(t) + Ki * ∫e(t)dt + Kd * (de(t)/dt)</pre>
+         <ul class="list-disc list-inside space-y-1.5">
+           <li><strong>Kp (التناسبي):</strong> يسرّع الاستجابة، لكن زيادته المفرطة تسبب اهتزازاً مستمراً حول الهدف.</li>
+           <li><strong>Ki (التكاملي):</strong> يلغي الخطأ المستقر الناتج عن الاحتكاك أو الجاذبية.</li>
+           <li><strong>Kd (التفاضلي):</strong> يعمل كمخمد يخفف الاهتزاز ويمنع تجاوز الهدف (Overshoot)، لكنه حساس لضجيج الحساس.</li>
+         </ul>`,
+    l2: `<p>كي يعمل PID بثبات في العتاد الحقيقي (أردوينو أو STM32)، نلتزم بأربع قواعد عملية:</p>
+         <ul class="list-disc list-inside space-y-1.5">
+           <li><strong>زمن عينة ثابت (Fixed dt):</strong> نفّذ الحلقة داخل مؤقت (Timer) كل 5 أو 10 مللي ثانية، لا داخل loop متغير الزمن.</li>
+           <li><strong>منع تشبع التكامل (Anti-Windup):</strong> قيّد التكامل بحد أعلى وأدنى حتى لا يتراكم عندما يكون المحرك عند أقصى قدرته.</li>
+           <li><strong>المشتقة على القياس:</strong> احسب D من تغيّر القياس لا الخطأ لتجنب القفزة عند تغيير الهدف فجأة.</li>
+         </ul>
+         <pre class="code-ltr p-3.5 rounded-xl bg-slate-950 text-emerald-300 border border-slate-800 text-xs overflow-x-auto">e = target - meas;
+I = clamp(I + Ki * e * dt, -Imax, Imax);
+D = -Kd * (meas - prevMeas) / dt;
+out = clamp(Kp * e + I + D, outMin, outMax);
+prevMeas = meas;</pre>`,
+    l3: `<p>في الروبوتات والأنظمة الصناعية الاحترافية:</p>
+         <ul class="list-disc list-inside space-y-1.5">
+           <li><strong>Cascade Control:</strong> وضع حلقة تيار سريعة داخل حلقة سرعة داخل حلقة موضع.</li>
+           <li><strong>Feedforward:</strong> إضافة جهد تقديري من النموذج الرياضي للمحرك، وترك PID يصحح الاضطرابات فقط.</li>
+           <li><strong>متى نتجاوزه:</strong> عند وجود تأخير زمني كبير أو تعدد مداخل ومخارج متشابكة ننتقل إلى <strong>LQR</strong> أو <strong>MPC</strong>.</li>
+         </ul>`,
+    exercise: 'اضبط PID على محرك DC مزود بـ Encoder للوصول لسرعة 150 نبضة/ثانية: ابدأ بـ Ki=0 و Kd=0، ارفع Kp حتى يبدأ الاهتزاز ثم خذ نصفه، أضف Kd لتهدئة التذبذب، ثم أضف Ki ببطء حتى يختفي الخطأ المتبقي.'
+  },
+  'mosfet': {
+    l0: 'منفذ الأردوينو يعطي نحو 20 مللي أمبير فقط، بينما محرك صغير يحتاج 1 إلى 5 أمبير. الموسفت (MOSFET) هو مفتاح إلكتروني فائق السرعة بدون أجزاء متحركة؛ تتحكم به إشارة ضعيفة من المتحكم فيمرر هو التيار الكبير للمحرك بكفاءة عالية.',
+    analogy: 'يشبه صنبور مياه ضخماً في سد يفتحه ويغلقه طفل بضغطة زر بإصبع واحد: إصبع الطفل هو إشارة الأردوينو الضعيفة، والماء المتدفق بقوة هو تيار المحرك.',
+    l1: `<p>يملك الموسفت ثلاث أرجل: <strong>البوابة Gate</strong> (التحكم)، <strong>المصرف Drain</strong>، و<strong>المنبع Source</strong>.</p>
+         <ul class="list-disc list-inside space-y-1.5">
+           <li><strong>Logic-Level MOSFET:</strong> اختر نوعاً يفتح بالكامل بجهد 5V أو 3.3V (مثل IRLZ44N أو AO3400).</li>
+           <li><strong>مقاومة التوصيل R<sub>DS(on)</sub>:</strong> مقاومته وهو مفتوح؛ كلما صغرت قلّت الحرارة المتولدة.</li>
+           <li><strong>الدائرة الأساسية:</strong> منفذ الأردوينو ← مقاومة 100Ω ← بوابة MOSFET، ومقاومة 10kΩ بين البوابة والأرضي (Pull-down)، ودايود حماية (Flyback) موازٍ للمحرك.</li>
+         </ul>`,
+    l2: `<p>عند تشغيل أحمال كبيرة أو تردد PWM مرتفع:</p>
+         <ul class="list-disc list-inside space-y-1.5">
+           <li><strong>الفقد بالتوصيل:</strong> <code class="font-mono text-emerald-400">P = I² × R_DS(on)</code>. عند 5 أمبير ومقاومة 20 مللي أوم تكون الحرارة 0.5 واط.</li>
+           <li><strong>شحنة البوابة Q<sub>g</sub>:</strong> البوابة تتصرف كمكثف؛ التبديل السريع يحتاج تياراً كافياً لشحنها وتفريغها بسرعة.</li>
+         </ul>`,
+    l3: `<p>في دوائر القدرة الصناعية ومغيرات السرعة:</p>
+         <ul class="list-disc list-inside space-y-1.5">
+           <li>استخدام شرائح <strong>Gate Drivers</strong> متخصصة لتبديل سريع خلال نانوثوانٍ.</li>
+           <li>إضافة <strong>Dead Time</strong> في دوائر Half-Bridge لمنع فتح المفتاح العلوي والسفلي معاً (Shoot-Through).</li>
+         </ul>`,
+    exercise: 'شغّل محرك DC 12V عبر موسفت Logic-Level وإشارة PWM من الأردوينو، قِس التيار بالأفوميتر واحسب فقد القدرة P = I² × R_DS(on) وقارنه بحرارة القطعة.'
+  }
+};
+
+function getConceptDetails(concept, domain) {
+  if (DEEP_ARTICLES[concept.id]) return DEEP_ARTICLES[concept.id];
+
+  const byDomain = {
+    'math-physics': {
+      l0: `يُعد مفهوم <strong>${concept.ar} (${concept.en})</strong> أداة رياضية وفيزيائية جوهرية لتحليل سلوك الأنظمة الميكاترونية قبل بنائها؛ فهو يربط القوى والحركة والإشارات بمعادلات دقيقة تمكّنك من التنبؤ بأداء النظام.`,
+      analogy: `بدلاً من تجربة عشرات التعديلات العشوائية في المختبر، يمنحك (${concept.en}) القدرة على حساب النتيجة الصحيحة على الورق والحاسوب قبل لمس أي قطعة.`,
+      l1: `<ul class="list-disc list-inside space-y-1.5"><li>صياغة العلاقات الفيزيائية بالوحدات القياسية الدولية (SI Units: متر، كغ، ثانية، نيوتن، أمبير).</li><li>تبسيط المعادلات حول نقطة التشغيل لفهم تأثير كل معامل على سرعة واستقرار النظام.</li></ul>`,
+      l2: `<ul class="list-disc list-inside space-y-1.5"><li>تحويل المعادلات المستمرة إلى صيغة رقمية متقطعة تُحسب كل زمن عينة <code class="font-mono text-emerald-400">dt</code> داخل المتحكم.</li><li>التحقق من النموذج عبر المحاكاة في MATLAB أو Python قبل التشغيل الفعلي.</li></ul>`,
+      l3: `<ul class="list-disc list-inside space-y-1.5"><li>تنفيذ الحسابات في الزمن الحقيقي باستخدام مكتبات محسّنة مثل <strong>CMSIS-DSP</strong> أو <strong>Eigen</strong>.</li></ul>`,
+      exercise: `اكتب برنامجاً قصيراً بلغة Python أو MATLAB يحاكي (${concept.en}) بأرقام واقعية لمحرك أو ذراع، وارسم منحنى الاستجابة.`
+    },
+    'analog-circuits': {
+      l0: `يمثل <strong>${concept.ar} (${concept.en})</strong> جزءاً أساسياً من تصميم الدوائر الإلكترونية التي تكيّف الإشارات الفيزيائية وتنقّيها وتحمي المتحكم الرقمي من الضجيج والجهود الخاطئة.`,
+      analogy: `يشبه وضع مصفاة ومنظم ضغط أمام حساس دقيق؛ نضمن وصول إشارة نظيفة وآمنة بالمدى المناسب تماماً للمعالج.`,
+      l1: `<ul class="list-disc list-inside space-y-1.5"><li>حساب قيم العناصر وفق قوانين الدوائر وقراءة صحيفة البيانات (Datasheet).</li><li>التأكد من توافق مستويات الجهد مع مدخلات المتحكم (3.3V أو 5V).</li></ul>`,
+      l2: `<ul class="list-disc list-inside space-y-1.5"><li>إضافة مكثفات الفصل (100nF Decoupling) قرب تغذية الشرائح، وفصل أرضي القدرة عن أرضي الإشارات.</li></ul>`,
+      l3: `<ul class="list-disc list-inside space-y-1.5"><li>تطبيق قواعد التوافق الكهرومغناطيسي (EMC/EMI) وفحص الإشارات الفعلية عبر راسم الإشارة (Oscilloscope).</li></ul>`,
+      exercise: `صمّم دائرة تطبيقية لـ (${concept.en}) على برنامج المحاكاة LTspice أو Falstad وقِس إشارة الدخل والخرج عند ترددات مختلفة.`
+    }
+  };
+
+  const fallback = byDomain[domain.id] || {
+    l0: `يُعد مفهوم <strong>${concept.ar} (${concept.en})</strong> ركيزة مهمة ضمن مجال <strong>${domain.ar}</strong>؛ فهو يساعدك على فهم كيف تعمل الأنظمة الميكاترونية المتكاملة وتصميمها بأسس هندسية صحيحة بدلاً من التجربة العشوائية.`,
+    analogy: `في كل مشروع هندسي متكامل، يمثل إتقان (${concept.en}) حلقة وصل أساسية تضمن عمل الحساسات والمحركات والمتحكم بتناغم وموثوقية عالية.`,
+    l1: `<ul class="list-disc list-inside space-y-1.5"><li>فهم المبادئ الفيزيائية أو المنطقية التي تحكم <strong>${concept.en}</strong> ومراجعة المواصفات القياسية في صحائف البيانات (Datasheets).</li><li>تحديد المدخلات والمخرجات وحدود التشغيل الآمنة قبل الدمج في النظام.</li></ul>`,
+    l2: `<ul class="list-disc list-inside space-y-1.5"><li>اختبار <strong>${concept.en}</strong> كوحدة مستقلة أولاً، ثم دمجه تدريجياً مع باقي كتل المشروع مع مراقبة الأداء والضجيج.</li><li>توثيق القياسات الفعلية ومقارنتها بالقيم المتوقعة نظرياً.</li></ul>`,
+    l3: `<ul class="list-disc list-inside space-y-1.5"><li>تطبيق المعايير الصناعية الاحترافية وتحسين الكفاءة والموثوقية للعمل في البيئات الصعبة وعلى المدى الطويل.</li></ul>`,
+    exercise: `طبّق مفهوم (${concept.en}) في تجربة مصغرة أو محاكاة عملية وسجّل القراءات والملاحظات الهندسية في دفتر مشروعك.`
+  };
+
+  return fallback;
+}
+
+// =========================================================================
+// 4. بيانات الأقسام الثلاثة الإضافية (المنهجية، المكتبة، تسلسل المشاريع)
+// =========================================================================
+const METHOD_STAGES = [
+  { id: 'm-1', num: 1, title: 'المتطلبات الهندسية', desc: 'صياغة وظيفة المشروع بأرقام قابلة للقياس: «ذراع ترفع 300 غ على بعد 25 سم» بدلاً من أوصاف عامة.', ok: 'معيار الإنجاز: 5 إلى 10 متطلبات رقمية' },
+  { id: 'm-2', num: 2, title: 'مخطط الكتل (Block Diagram)', desc: 'تقسيم النظام إلى صناديق وظيفية وأسهم تبين من يتصل بمن، وعلى كل سهم نوع الإشارة.', ok: 'معيار الإنجاز: كل كتلة وسهم موصوف' },
+  { id: 'm-3', num: 3, title: 'الحسابات واختيار القطع', desc: 'الحساب من الحمل إلى المحرك فالسائق فالمتحكم فالبطارية، بهامش أمان 2× وميزانية طاقة.', ok: 'معيار الإنجاز: جدول قطع (BOM) مبرر' },
+  { id: 'm-4', num: 4, title: 'التصميم والمحاكاة', desc: 'CAD للميكانيك، ومخطط كهربائي، ومحاكاة قبل شراء القطع أو حرق أي قطعة حقيقية.', ok: 'معيار الإنجاز: تجميع بلا تعارض ونجاح محاكاة' },
+  { id: 'm-5', num: 5, title: 'التنفيذ والاختبار التدريجي', desc: 'اختبار وحدة وحدها، ثم وحدتان، ثم النظام بلا حمل، ثم بحمل. وعند العطل قسّم النظام نصفين.', ok: 'معيار الإنجاز: قياس فعلي لكل متطلب' },
+  { id: 'm-6', num: 6, title: 'التوثيق الهندسي', desc: 'حفظ المخططات، قائمة القطع، الكود المعلّق، وسجل المشاكل وحلولها في مستودع منظم.', ok: 'معيار الإنجاز: إعادة البناء بسهولة' }
+];
+
+const LIBRARY_SECTIONS = [
+  {
+    title: 'التحكم الآلي ونمذجة الأنظمة',
+    items: [
+      { name: 'MATLAB Tech Talks: Control Systems', desc: 'سلسلة مرئية مركزة لفهم مفاهيم التحكم و PID والنمذجة.' },
+      { name: 'قناة Control Systems Lectures (Brian Douglas)', desc: 'أفضل شرح حدسي وبصري لنظرية التحكم و PID.' },
+      { name: 'كتاب Feedback Control of Dynamic Systems', desc: 'مرجع أكاديمي شامل لتحليل وتصميم أنظمة التحكم.' },
+      { name: 'كتاب Modern Control Engineering (Katsuhiko Ogata)', desc: 'المرجع الكلاسيكي لدالة التحويل والاستقرار والمحل الهندسي.' }
+    ]
+  },
+  {
+    title: 'الإلكترونيات وتصميم اللوحات',
+    items: [
+      { name: 'توثيق KiCad الرسمي + كورس Getting to Blinky', desc: 'تعلم رسم المخططات وتصميم لوحات PCB من الصفر مجاناً.' },
+      { name: 'كتاب Practical Electronics for Inventors', desc: 'مرجع عملي لحساب قيم العناصر وفهم الدوائر الواقعية.' },
+      { name: 'كتاب The Art of Electronics', desc: 'المرجع الأعمق لتصميم الدوائر العملية وتجنب الضجيج.' },
+      { name: 'قناتا EEVblog و GreatScott! و Phil’s Lab', desc: 'شروحات عملية لتصميم اللوحات واستخدام أجهزة القياس.' }
+    ]
+  },
+  {
+    title: 'الميكانيك والتصميم ثلاثي الأبعاد',
+    items: [
+      { name: 'سلسلة Learn Fusion 360 in 30 Days', desc: 'مسار عملي سريع لإتقان النمذجة ثلاثية الأبعاد والطباعة.' },
+      { name: 'كتاب Mechatronics (W. Bolton)', desc: 'مرجع ممتاز يربط الميكانيك بالإلكترونيات والتحكم لطلاب السنة الثالثة.' },
+      { name: "كتاب Shigley's Mechanical Engineering Design", desc: 'المرجع الأساسي لحساب الأعمدة والتروس والبراغي والإجهادات.' },
+      { name: 'كتاب وكورس Modern Robotics', desc: 'مرجع متكامل لحركة الروبوتات وتخطيط المسارات.' }
+    ]
+  },
+  {
+    title: 'المتحكمات والأنظمة المدمجة',
+    items: [
+      { name: 'أمثلة Arduino الرسمية + سلسلة Paul McWhorter', desc: 'بداية منظمة لفهم الحساسات والمحركات والرياضيات المرتبطة بها.' },
+      { name: 'كتاب Embedded Systems: Shape the World (مجاني)', desc: 'تعلم برمجة المتحكمات وبناء الأنظمة الحقيقية خطوة بخطوة.' },
+      { name: 'كتاب Mastering the FreeRTOS Kernel (مجاني)', desc: 'الدليل الرسمي لتعلم تعدد المهام في الزمن الحقيقي.' },
+      { name: 'كتاب Making Embedded Systems و Mastering STM32', desc: 'الانتقال الاحترافي لكتابة كود منظم وبرمجة STM32.' }
+    ]
+  }
+];
+
+const PROJECTS_SEQUENCE = [
+  { id: 'proj-1', title: 'أعد بناء مشروع أردوينو قديم بالمنهجية الستة', criteria: 'المعيار: مستودع GitHub منظم مع README ومخطط كتل ومخطط كهربائي.' },
+  { id: 'proj-2', title: 'تحكم بسرعة محرك DC بـ PID مع Encoder', criteria: 'المعيار: تجاوز (Overshoot) أقل من 10% وبلا خطأ مستقر.' },
+  { id: 'proj-3', title: 'شغّل المحرك بـ MOSFET أو H-Bridge وقِس التيار', criteria: 'المعيار: تطابق القياس الفعلي للتيار والحرارة مع حساباتك.' },
+  { id: 'proj-4', title: 'صمّم ذراعاً أو عربة في CAD واطبعها ثلاثية الأبعاد', criteria: 'المعيار: تتحرك الأجزاء بسلاسة بلا احتكاك مفرط أو انزلاق.' },
+  { id: 'proj-5', title: 'ادمج الميكانيك والدائرة والتحكم في ذراع بتحكم مغلق لكل مفصل', criteria: 'المعيار: جدول اختبار كامل يثبت دقة الوصول للزوايا.' },
+  { id: 'proj-6', title: 'انقل النظام إلى ESP32 مع واجهة تحكم عبر الويب أو الهاتف', criteria: 'المعيار: مراقبة الحساسات والتحكم بالحركة عن بُعد.' },
+  { id: 'proj-7', title: 'أعد كتابة حلقة التحكم على STM32 بمؤقتات ومقاطعات', criteria: 'المعيار: تنفيذ PID بدورة زمنية ثابتة تماماً بدون delay().' },
+  { id: 'proj-8', title: 'صمّم لوحة الدوائر المطبوعة (PCB) في KiCad وصنّعها', criteria: 'المعيار: تعمل بثبات مع توثيق أي تعديل أو تصحيح.' },
+  { id: 'proj-9', title: 'أضف FreeRTOS بمهام مستقلة للتحكم والاتصال', criteria: 'المعيار: لا تتعطل مهمة التحكم بسبب تأخر مهمة الاتصال.' },
+  { id: 'proj-10', title: 'ابنِ مشروع ميكاترونيكس صناعي متكامل بلوحة خاصة وتوثيق كامل', criteria: 'المعيار: ملف هندسي متكامل يستطيع مهندس آخر إعادة بنائه.' }
+];
+
+// =========================================================================
+// 5. إدارة الحالة والتخزين المحلي والتفاعل
+// =========================================================================
+const STORE_KEY = 'mechatronics_emerald_dash_v1';
+let appState = {
+  mastered: {},
+  dailyGoal: 3,
+  lightMode: false
+};
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+  if (saved) {
+    appState = { ...appState, ...saved };
+  }
+} catch (e) {}
+
+const ALL_CONCEPTS_FLAT = [];
+DOMAINS.forEach(d => {
+  d.items.forEach(item => {
+    ALL_CONCEPTS_FLAT.push({ ...item, domainId: d.id, domainAr: d.ar, domainEn: d.en });
+  });
+});
+
+let selectedDomainId = DOMAINS[0].id;
+let modalConceptIndex = -1;
+
+function persistAppState() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(appState));
+  } catch (e) {}
+}
+
+function updateStatsUI() {
+  const totalConcepts = ALL_CONCEPTS_FLAT.length;
+  const masteredConceptsCount = ALL_CONCEPTS_FLAT.filter(c => appState.mastered[c.id]).length;
+  const pct = totalConcepts > 0 ? Math.round((masteredConceptsCount / totalConcepts) * 100) : 0;
+
+  document.getElementById('top-pct-badge').textContent = pct + '%';
+  document.getElementById('total-concepts-label').textContent = `${totalConcepts} مفهوماً`;
+}
+
+function renderDomainSidebar() {
+  const listEl = document.getElementById('domain-sidebar-list');
+  const query = document.getElementById('global-search').value.trim().toLowerCase();
+
+  listEl.innerHTML = DOMAINS.map(domain => {
+    const isSelected = domain.id === selectedDomainId && !query;
+    const doneCount = domain.items.filter(i => appState.mastered[i.id]).length;
+    const iconSvg = DOMAIN_ICONS[domain.id] || DOMAIN_ICONS['embedded'];
+
+    return `
+      <button type="button" onclick="selectDomain('${domain.id}')" class="w-full px-3.5 py-2.5 rounded-xl border text-right flex items-center justify-between gap-2.5 transition-all ${isSelected ? 'domain-pill-active font-extrabold' : 'card-surface hover:border-emerald-400/60 font-bold'}">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <svg class="w-4 h-4 shrink-0 ${isSelected ? 'text-slate-950' : 'text-emerald-400'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            ${iconSvg}
+          </svg>
+          <span class="text-xs sm:text-sm truncate">${domain.ar}</span>
+        </div>
+        <span class="text-[11px] px-2 py-0.5 rounded-md shrink-0 ${isSelected ? 'bg-slate-950/15 text-slate-950 font-extrabold' : 'bg-slate-900/60 text-slate-400'}">
+          ${doneCount}/${domain.items.length}
+        </span>
+      </button>
+    `;
+  }).join('');
+}
+
+function renderConceptCards() {
+  const gridEl = document.getElementById('concept-cards-grid');
+  const query = document.getElementById('global-search').value.trim().toLowerCase();
+  const showCore = document.getElementById('toggle-core').checked;
+  const showAdv = document.getElementById('toggle-adv').checked;
+  const masteredOnly = document.getElementById('toggle-mastered-only').checked;
+
+  let sourceConcepts = [];
+  if (query) {
+    document.getElementById('active-domain-subtitle').textContent = 'نتائج البحث الشامل في جميع المجالات';
+    document.getElementById('active-domain-title').textContent = `البحث عن: "${document.getElementById('global-search').value.trim()}"`;
+    sourceConcepts = ALL_CONCEPTS_FLAT;
+  } else {
+    const activeDom = DOMAINS.find(d => d.id === selectedDomainId) || DOMAINS[0];
+    document.getElementById('active-domain-subtitle').textContent = activeDom.en;
+    document.getElementById('active-domain-title').textContent = activeDom.ar;
+    sourceConcepts = activeDom.items.map(i => ({ ...i, domainId: activeDom.id, domainAr: activeDom.ar }));
+  }
+
+  const filtered = sourceConcepts.filter(c => {
+    const isDone = !!appState.mastered[c.id];
+    if (!showCore && c.tier === 'core') return false;
+    if (!showAdv && c.tier === 'adv') return false;
+    if (masteredOnly && !isDone) return false;
+    if (query) {
+      return c.en.toLowerCase().includes(query) ||
+             c.ar.toLowerCase().includes(query) ||
+             c.desc.toLowerCase().includes(query);
+    }
+    return true;
+  });
+
+  const doneInFiltered = filtered.filter(c => appState.mastered[c.id]).length;
+  document.getElementById('active-domain-counter').textContent = `${doneInFiltered} / ${filtered.length} مُتقَن`;
+  document.getElementById('visible-count-indicator').textContent = `${filtered.length} مفهوم`;
+  document.getElementById('empty-search-state').classList.toggle('hidden', filtered.length > 0);
+
+  gridEl.innerHTML = filtered.map(concept => {
+    const isDone = !!appState.mastered[concept.id];
+    const iconSvg = DOMAIN_ICONS[concept.domainId] || DOMAIN_ICONS['embedded'];
+
+    return `
+      <div onclick="openConceptModal('${concept.id}')" class="group cursor-pointer rounded-2xl border p-4 sm:p-5 flex flex-col items-center text-center justify-between gap-3 transition-all duration-200 hover:-translate-y-0.5 ${isDone ? 'card-surface active-emerald-glow' : 'card-surface hover:border-emerald-400/60'}">
+        <div class="w-full flex items-center justify-between text-[11px]">
+          <span class="px-2.5 py-0.5 rounded-full font-bold ${concept.tier === 'core' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-teal-500/15 text-teal-300'}">
+            ${concept.tier === 'core' ? 'أساسي' : 'متقدم'}
+          </span>
+          <button type="button" onclick="event.stopPropagation(); toggleConceptQuick('${concept.id}')" class="w-7 h-7 rounded-lg border flex items-center justify-center transition ${isDone ? 'bg-emerald-400 border-emerald-400 text-slate-950' : 'border-slate-600/60 text-slate-400 hover:border-emerald-400 hover:text-emerald-400'}" title="تحديد كمُتقَن">
+            ✓
+          </button>
+        </div>
+
+        <div class="space-y-1.5 my-1">
+          <div class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center ${isDone ? 'text-emerald-400' : 'text-slate-400 group-hover:text-emerald-400'} transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              ${iconSvg}
+            </svg>
+          </div>
+          <h3 dir="ltr" class="text-base sm:text-lg font-extrabold tracking-tight ${isDone ? 'text-emerald-400' : 'group-hover:text-emerald-300'}" style="${isDone ? '' : 'color: var(--text-main);'}">
+            ${concept.en}
+          </h3>
+          <p class="text-xs font-bold" style="color: var(--text-sub);">${concept.ar}</p>
+        </div>
+
+        <div class="text-[11px] font-bold pt-1 ${isDone ? 'text-emerald-400' : 'text-slate-500 group-hover:text-emerald-400/80'}">
+          ${isDone ? 'مُتقَن ✓ — اضغط للمراجعة' : 'اضغط للشرح التفصيلي'}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectDomain(domainId) {
+  selectedDomainId = domainId;
+  document.getElementById('global-search').value = '';
+  renderDomainSidebar();
+  renderConceptCards();
+}
+
+function handleSearchInput() {
+  renderDomainSidebar();
+  renderConceptCards();
+}
+
+function resetAllFilters() {
+  document.getElementById('global-search').value = '';
+  document.getElementById('toggle-core').checked = true;
+  document.getElementById('toggle-adv').checked = true;
+  document.getElementById('toggle-mastered-only').checked = false;
+  renderDomainSidebar();
+  renderConceptCards();
+}
+
+function toggleConceptQuick(conceptId) {
+  appState.mastered[conceptId] = !appState.mastered[conceptId];
+  if (!appState.mastered[conceptId]) delete appState.mastered[conceptId];
+  persistAppState();
+  updateStatsUI();
+  renderDomainSidebar();
+  renderConceptCards();
+  renderExtraSections();
+}
+
+function adjustDailyGoal(delta) {
+  appState.dailyGoal = Math.max(1, Math.min(20, appState.dailyGoal + delta));
+  persistAppState();
+  updateStatsUI();
+}
+
+// =========================================================================
+// 6. نافذة الشرح التفصيلي للمفهوم (4 مستويات)
+// =========================================================================
+function openConceptModal(conceptId) {
+  const idx = ALL_CONCEPTS_FLAT.findIndex(c => c.id === conceptId);
+  if (idx === -1) return;
+  modalConceptIndex = idx;
+
+  const concept = ALL_CONCEPTS_FLAT[idx];
+  const domain = DOMAINS.find(d => d.id === concept.domainId);
+  const details = getConceptDetails(concept, domain);
+
+  document.getElementById('modal-domain-tag').textContent = concept.domainAr;
+  const tierEl = document.getElementById('modal-tier-tag');
+  tierEl.textContent = concept.tier === 'core' ? 'مفهوم أساسي (Core)' : 'مفهوم متقدم (Advanced)';
+  tierEl.className = concept.tier === 'core'
+    ? 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400'
+    : 'px-3 py-1 rounded-full text-xs font-bold bg-teal-500/15 text-teal-300';
+
+  document.getElementById('modal-title').textContent = `${concept.ar} (${concept.en})`;
+  document.getElementById('modal-desc').textContent = concept.desc;
+  document.getElementById('modal-l0').innerHTML = details.l0;
+  document.getElementById('modal-analogy').innerHTML = details.analogy;
+  document.getElementById('modal-l1').innerHTML = details.l1;
+  document.getElementById('modal-l2').innerHTML = details.l2;
+  document.getElementById('modal-l3').innerHTML = details.l3;
+  document.getElementById('modal-exercise').textContent = details.exercise;
+
+  document.getElementById('modal-index-label').textContent = `${idx + 1} / ${ALL_CONCEPTS_FLAT.length}`;
+  document.getElementById('modal-prev-btn').disabled = idx === 0;
+  document.getElementById('modal-next-btn').disabled = idx === ALL_CONCEPTS_FLAT.length - 1;
+
+  updateModalMasterBtn(concept.id);
+
+  const modal = document.getElementById('concept-modal');
+  modal.classList.remove('hidden');
+  modal.scrollTop = 0;
+}
+
+function updateModalMasterBtn(conceptId) {
+  const btn = document.getElementById('modal-master-toggle');
+  const isDone = !!appState.mastered[conceptId];
+  if (isDone) {
+    btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20 transition';
+    btn.textContent = 'مُتقَن ✓ (اضغط للإلغاء)';
+  } else {
+    btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border border-emerald-400 text-emerald-400 hover:bg-emerald-400 hover:text-slate-950 transition';
+    btn.textContent = 'تحديد كمفهوم مُتقَن ✓';
+  }
+}
+
+function toggleModalConceptMastered() {
+  if (modalConceptIndex === -1) return;
+  const id = ALL_CONCEPTS_FLAT[modalConceptIndex].id;
+  toggleConceptQuick(id);
+  updateModalMasterBtn(id);
+}
+
+function stepModalConcept(step) {
+  const next = modalConceptIndex + step;
+  if (next >= 0 && next < ALL_CONCEPTS_FLAT.length) {
+    openConceptModal(ALL_CONCEPTS_FLAT[next].id);
+  }
+}
+
+function closeConceptModal() {
+  document.getElementById('concept-modal').classList.add('hidden');
+  modalConceptIndex = -1;
+}
+
+function openRandomConcept() {
+  const unmastered = ALL_CONCEPTS_FLAT.filter(c => !appState.mastered[c.id]);
+  const pool = unmastered.length > 0 ? unmastered : ALL_CONCEPTS_FLAT;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  selectDomain(pick.domainId);
+  openConceptModal(pick.id);
+}
+
+function jumpToConcept(conceptId) {
+  const found = ALL_CONCEPTS_FLAT.find(c => c.id === conceptId);
+  if (found) {
+    selectDomain(found.domainId);
+    openConceptModal(found.id);
+  }
+}
+
+// =========================================================================
+// 7. التنقل بين التبويبات وبناء الأقسام الإضافية (المنهجية، المكتبة، المشاريع)
+// =========================================================================
+function switchMainTab(tabName) {
+  ['map', 'method', 'library', 'projects'].forEach(t => {
+    document.getElementById('view-' + t).classList.toggle('hidden', t !== tabName);
+    const btn = document.getElementById('rail-btn-' + t);
+    if (t === tabName) {
+      btn.className = 'rail-btn w-11 h-11 rounded-xl flex items-center justify-center transition bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20';
+    } else {
+      btn.className = 'rail-btn w-11 h-11 rounded-xl flex items-center justify-center transition text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10';
+    }
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderExtraSections() {
+  // المنهجية السداسية
+  document.getElementById('method-cards-grid').innerHTML = METHOD_STAGES.map(st => {
+    const isDone = !!appState.mastered[st.id];
+    return `
+      <div class="panel-surface border rounded-2xl p-6 flex flex-col justify-between gap-4 ${isDone ? 'active-emerald-glow' : ''}">
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="w-8 h-8 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-sm flex items-center justify-center">${st.num}</span>
+            <label class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer select-none text-emerald-400">
+              <input type="checkbox" class="w-4 h-4 accent-emerald-400 cursor-pointer" ${isDone ? 'checked' : ''} onchange="toggleConceptQuick('${st.id}')">
+              <span>مُتقَن</span>
+            </label>
+          </div>
+          <h3 class="font-extrabold text-lg" style="color: var(--text-main);">${st.title}</h3>
+          <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-sub);">${st.desc}</p>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-bold">
+          ${st.ok}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // مكتبة المصادر
+  document.getElementById('library-cards-grid').innerHTML = LIBRARY_SECTIONS.map(sec => `
+    <div class="panel-surface border rounded-2xl p-6 space-y-4">
+      <span class="inline-block px-3 py-1 rounded-xl text-xs font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">${sec.title}</span>
+      <ul class="space-y-3">
+        ${sec.items.map(it => `
+          <li class="card-surface p-3.5 rounded-xl border space-y-1">
+            <div class="font-bold text-sm" style="color: var(--text-main);">${it.name}</div>
+            <p class="text-xs leading-relaxed" style="color: var(--text-sub);">${it.desc}</p>
+          </li>
+        `).join('')}
+      </ul>
+    </div>
+  `).join('');
+
+  // تسلسل المشاريع الـ 10
+  document.getElementById('projects-cards-list').innerHTML = PROJECTS_SEQUENCE.map((proj, idx) => {
+    const isDone = !!appState.mastered[proj.id];
+    return `
+      <label class="panel-surface flex items-start gap-4 p-4 sm:p-5 rounded-2xl border cursor-pointer hover:border-emerald-400/60 transition select-none ${isDone ? 'active-emerald-glow' : ''}">
+        <input type="checkbox" class="mt-1.5 w-5 h-5 accent-emerald-400 shrink-0 cursor-pointer" ${isDone ? 'checked' : ''} onchange="toggleConceptQuick('${proj.id}')">
+        <div class="flex-grow space-y-1">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="px-2.5 py-0.5 rounded-lg bg-emerald-400 text-slate-950 text-xs font-extrabold">المستوى ${idx + 1}</span>
+            <h3 class="font-extrabold text-sm sm:text-base ${isDone ? 'line-through opacity-60' : ''}" style="color: var(--text-main);">${proj.title}</h3>
+          </div>
+          <p class="text-xs sm:text-sm text-emerald-400 font-semibold">${proj.criteria}</p>
+        </div>
+      </label>
+    `;
+  }).join('');
+}
+
+// =========================================================================
+// 8. تبديل السمة وإعادة ضبط التقدم
+// =========================================================================
+function applySavedTheme() {
+  document.documentElement.classList.toggle('light-theme', !!appState.lightMode);
+}
+
+function toggleColorTheme() {
+  appState.lightMode = !appState.lightMode;
+  persistAppState();
+  applySavedTheme();
+}
+
+function openResetDialog() {
+  document.getElementById('reset-dialog').classList.remove('hidden');
+}
+
+function closeResetDialog() {
+  document.getElementById('reset-dialog').classList.add('hidden');
+}
+
+function confirmResetAll() {
+  appState.mastered = {};
+  persistAppState();
+  updateStatsUI();
+  renderDomainSidebar();
+  renderConceptCards();
+  renderExtraSections();
+  closeResetDialog();
+}
+
+// إغلاق النافذة بزر Escape والتنقل بالأسهم
+document.addEventListener('keydown', e => {
+  if (document.getElementById('concept-modal').classList.contains('hidden')) return;
+  if (e.key === 'Escape') closeConceptModal();
+  if (e.key === 'ArrowLeft') stepModalConcept(1);
+  if (e.key === 'ArrowRight') stepModalConcept(-1);
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  applySavedTheme();
+  updateStatsUI();
+  renderDomainSidebar();
+  renderConceptCards();
+  renderExtraSections();
+});
+</script>
+</body>
+</html>
