@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ميكاترونيكس من الصفر — لوحة التحكم والمرجع التفاعلي الشامل</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="js/tailwind-config.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+<!-- ========================================================================= -->
+<!-- 1. الشريط العلوي (Top Header Bar مطابق لتصميم الصورة)                     -->
+<!-- ========================================================================= -->
+<header class="sticky top-0 z-30 panel-surface border-b px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+  <!-- الشعار على اليمين (مثل GS في الصورة) -->
+  <div class="flex items-center gap-3 shrink-0 cursor-pointer" onclick="switchMainTab('map')">
+    <div class="text-2xl font-extrabold tracking-tight flex items-center">
+      <span class="text-emerald-400">M</span><span style="color: var(--text-main);">K</span>
+    </div>
+    <div class="hidden sm:block border-r pr-3" style="border-color: var(--border-line);">
+      <span class="text-sm font-extrabold block leading-none" style="color: var(--text-main);">مختبر الميكاترونيكس</span>
+      <span class="text-[11px]" style="color: var(--text-sub);">لوحة التحكم والمرجع الشامل</span>
+    </div>
+  </div>
+
+  <!-- شريط البحث الدائري في المنتصف -->
+  <div class="relative flex-grow max-w-md">
+    <input type="search" id="global-search" oninput="handleSearchInput()" placeholder="ابحث عن مفهوم: PID، MOSFET، CAN، ROS..." class="w-full pr-4 pl-10 py-2 rounded-full border text-xs sm:text-sm focus:outline-none focus:border-emerald-400 transition" style="background-color: var(--bg-canvas); border-color: var(--border-line); color: var(--text-main);">
+    <svg class="w-4 h-4 absolute left-3.5 top-2.5 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+    </svg>
+  </div>
+
+  <!-- أدوات اليسار: شارة الإنجاز + تبديل الثيم -->
+  <div class="flex items-center gap-2.5 shrink-0">
+    <div class="hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs font-bold">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span>الإنجاز: <strong id="top-pct-badge">0%</strong></span>
+    </div>
+
+    <button onclick="toggleColorTheme()" class="w-9 h-9 rounded-full border flex items-center justify-center hover:border-emerald-400 transition" style="background-color: var(--bg-canvas); border-color: var(--border-line);" title="تبديل السمة (داكن / فاتح)" aria-label="تبديل السمة">
+      <svg id="theme-svg" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- ========================================================================= -->
+<!-- 2. الهيكل الرئيسي: شريط الأيقونات الجانبي + مساحة العمل                   -->
+<!-- ========================================================================= -->
+<div class="flex-grow flex flex-col lg:flex-row">
+
+  <!-- الشريط الجانبي النحيف للأيقونات (Slim Icon Rail مثل الشريط الأيسر في الصورة) -->
+  <aside class="panel-surface border-b lg:border-b-0 lg:border-l px-3 py-2 lg:py-6 flex lg:flex-col items-center justify-around lg:justify-start gap-3 lg:w-16 shrink-0 z-20">
+    <!-- تبويب 1: خريطة كل شيء -->
+    <button onclick="switchMainTab('map')" id="rail-btn-map" class="rail-btn w-11 h-11 rounded-xl flex items-center justify-center transition bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20" title="خريطة كل شيء (15 مجالاً)">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+      </svg>
+    </button>
+
+    <!-- تبويب 2: منهجية المشاريع الـ 6 -->
+    <button onclick="switchMainTab('method')" id="rail-btn-method" class="rail-btn w-11 h-11 rounded-xl flex items-center justify-center transition text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10" title="منهجية بناء المشاريع (6 مراحل)">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+      </svg>
+    </button>
+
+    <!-- تبويب 3: مكتبة المصادر والكتب -->
+    <button onclick="switchMainTab('library')" id="rail-btn-library" class="rail-btn w-11 h-11 rounded-xl flex items-center justify-center transition text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10" title="مكتبة الكتب والكورسات المعتمدة">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+      </svg>
+    </button>
+
+    <!-- تبويب 4: تسلسل المشاريع الـ 10 -->
+    <button onclick="switchMainTab('projects')" id="rail-btn-projects" class="rail-btn w-11 h-11 rounded-xl flex items-center justify-center transition text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10" title="تسلسل المشاريع التطبيقية (10 مستويات)">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+      </svg>
+    </button>
+  </aside>
+
+  <!-- ======================================================================= -->
+  <!-- العرض الرئيسي 1: لوحة خريطة كل شيء (توسيع مساحة العمل بعد إزالة أوامر التحكم) -->
+  <!-- ======================================================================= -->
+  <main id="view-map" class="flex-grow p-4 sm:p-6 lg:p-8 flex flex-col gap-6">
+    <!-- العنوان الرئيسي وزر "+ استكشف مفهوماً عشوائياً" -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-4">
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--text-main);">
+          خريطة كل شيء في الميكاترونيكس
+        </h1>
+        <button onclick="openRandomConcept()" class="px-4 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm transition shadow-sm flex items-center gap-1.5">
+          <span>+ استكشف مفهوماً عشوائياً</span>
+        </button>
+      </div>
+      <span class="text-xs font-semibold" style="color: var(--text-sub);">
+        اضغط على أي بطاقة مفهوم لفتح الشرح التفصيلي المتدرج من الصفر
+      </span>
+    </div>
+
+    <!-- شريط التصفية السريع للأقسام والمفاهيم -->
+    <div class="panel-surface border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+        <span class="text-xs font-extrabold text-emerald-400">تصفية العرض:</span>
+
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+          <input type="checkbox" id="toggle-core" checked onchange="renderConceptCards()" class="sr-only peer">
+          <div class="relative w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-emerald-400 transition-colors">
+            <div class="w-3.5 h-3.5 bg-white rounded-full absolute top-0.5 right-0.5 peer-checked:-translate-x-5 transition-transform shadow-xs"></div>
+          </div>
+          <span class="text-xs sm:text-sm font-semibold" style="color: var(--text-main);">الأساسية (Core)</span>
+        </label>
+
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+          <input type="checkbox" id="toggle-adv" checked onchange="renderConceptCards()" class="sr-only peer">
+          <div class="relative w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-emerald-400 transition-colors">
+            <div class="w-3.5 h-3.5 bg-white rounded-full absolute top-0.5 right-0.5 peer-checked:-translate-x-5 transition-transform shadow-xs"></div>
+          </div>
+          <span class="text-xs sm:text-sm font-semibold" style="color: var(--text-main);">المتقدمة (Adv)</span>
+        </label>
+
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+          <input type="checkbox" id="toggle-mastered-only" onchange="renderConceptCards()" class="sr-only peer">
+          <div class="relative w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-emerald-400 transition-colors">
+            <div class="w-3.5 h-3.5 bg-white rounded-full absolute top-0.5 right-0.5 peer-checked:-translate-x-5 transition-transform shadow-xs"></div>
+          </div>
+          <span class="text-xs sm:text-sm font-semibold" style="color: var(--text-main);">المُتقَنة فقط ✓</span>
+        </label>
+      </div>
+
+      <div class="flex items-center gap-4 text-xs">
+        <span id="visible-count-indicator" class="font-extrabold text-emerald-400">12 مفهوم</span>
+        <button onclick="openResetDialog()" class="text-slate-400 hover:text-rose-400 underline transition">إعادة ضبط التقدم</button>
+      </div>
+    </div>
+
+    <!-- تخطيط العمودين: قائمة المجالات الـ 15 كاملة بالطول + شبكة المفاهيم -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+      <!-- العمود الأيمن: قائمة المجالات الـ 15 معروضة كاملة بالطول بدون تدوير داخلي -->
+      <div class="xl:col-span-4 panel-surface border rounded-2xl p-4 space-y-3 shadow-sm">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[11px] font-extrabold tracking-wider uppercase" style="color: var(--text-sub);">مجالات التخصص (15)</span>
+          <span class="text-[11px] font-bold text-emerald-400" id="total-concepts-label">155 مفهوماً</span>
+        </div>
+
+        <div id="domain-sidebar-list" class="flex flex-col gap-2">
+          <!-- تُملأ برمجياً -->
+        </div>
+      </div>
+
+      <!-- العمود الأوسط: الإطار المحدد للمفاهيم -->
+      <div class="xl:col-span-8 border rounded-2xl p-4 sm:p-6 space-y-5" style="border-color: var(--border-line); background-color: rgba(19, 30, 50, 0.35);">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span id="active-domain-subtitle" class="text-[11px] font-extrabold tracking-wider uppercase text-emerald-400 block">المجال المحدد</span>
+            <h2 id="active-domain-title" class="text-lg sm:text-xl font-extrabold" style="color: var(--text-main);">1. الرياضيات والفيزياء</h2>
+          </div>
+          <span id="active-domain-counter" class="px-3 py-1 rounded-full text-xs font-bold border" style="border-color: var(--border-line); color: var(--text-sub);">
+            0 / 12 مُتقَن
+          </span>
+        </div>
+
+        <!-- رسالة عند عدم وجود نتائج بحث -->
+        <div id="empty-search-state" class="hidden py-12 text-center space-y-3">
+          <p class="text-sm font-bold" style="color: var(--text-sub);">لا توجد مفاهيم تطابق الفلتر أو البحث الحالي.</p>
+          <button onclick="resetAllFilters()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold hover:bg-emerald-400 transition">إعادة عرض الكل</button>
+        </div>
+
+        <!-- شبكة البطاقات ثنائية الأعمدة -->
+        <div id="concept-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- تُملأ برمجياً -->
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- العرض 2: منهجية بناء أي مشروع من الصفر (6 مراحل)                       -->
+  <!-- ======================================================================= -->
+  <section id="view-method" class="hidden flex-grow p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b" style="border-color: var(--border-line);">
+      <div>
+        <span class="text-xs font-extrabold text-emerald-400">دورة حياة التصميم الهندسي</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold" style="color: var(--text-main);">ست مراحل لبناء أي مشروع ميكاترونيكس من الصفر</h2>
+      </div>
+      <button onclick="switchMainTab('map')" class="px-4 py-2 rounded-xl border text-xs font-bold hover:border-emerald-400 text-emerald-400 transition" style="border-color: var(--border-line);">
+        العودة للخريطة ←
+      </button>
+    </div>
+    <div id="method-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- العرض 3: مكتبة الكتب والكورسات المعتمدة                                 -->
+  <!-- ======================================================================= -->
+  <section id="view-library" class="hidden flex-grow p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b" style="border-color: var(--border-line);">
+      <div>
+        <span class="text-xs font-extrabold text-emerald-400">مراجع منتقاة بعناية</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold" style="color: var(--text-main);">مكتبة المصادر: أفضل الكتب والكورسات</h2>
+      </div>
+      <button onclick="switchMainTab('map')" class="px-4 py-2 rounded-xl border text-xs font-bold hover:border-emerald-400 text-emerald-400 transition" style="border-color: var(--border-line);">
+        العودة للخريطة ←
+      </button>
+    </div>
+    <div id="library-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- العرض 4: تسلسل المشاريع التطبيقية الـ 10                                -->
+  <!-- ======================================================================= -->
+  <section id="view-projects" class="hidden flex-grow p-4 sm:p-8 max-w-5xl w-full mx-auto space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b" style="border-color: var(--border-line);">
+      <div>
+        <span class="text-xs font-extrabold text-emerald-400">التدرج العملي بدون مواعيد</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold" style="color: var(--text-main);">تسلسل المشاريع التطبيقية الـ 10</h2>
+      </div>
+      <button onclick="switchMainTab('map')" class="px-4 py-2 rounded-xl border text-xs font-bold hover:border-emerald-400 text-emerald-400 transition" style="border-color: var(--border-line);">
+        العودة للخريطة ←
+      </button>
+    </div>
+    <div id="projects-cards-list" class="space-y-3"></div>
+  </section>
+
+</div>
+
+<!-- ========================================================================= -->
+<!-- نافذة القراءة التفصيلية للمفهوم (4 مستويات + مثال + تمرين)                -->
+<!-- ========================================================================= -->
+<div id="concept-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+  <div class="max-w-4xl mx-auto panel-surface border rounded-3xl shadow-2xl overflow-hidden animate-pop my-2 sm:my-6">
+    <!-- شريط التحكم العلوي للنافذة -->
+    <div class="px-5 sm:px-8 py-4 border-b flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-line); background-color: var(--bg-card);">
+      <button onclick="closeConceptModal()" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border text-xs font-bold hover:border-emerald-400 text-emerald-400 transition" style="border-color: var(--border-line);">
+        <span>→ إغلاق والعودة للوحة</span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="modal-prev-btn" onclick="stepModalConcept(-1)" class="px-3 py-1.5 rounded-xl border text-xs font-bold hover:border-emerald-400 disabled:opacity-35 transition" style="border-color: var(--border-line);">
+          السابق
+        </button>
+        <span id="modal-index-label" class="text-xs font-bold px-2" style="color: var(--text-sub);">1 / 155</span>
+        <button id="modal-next-btn" onclick="stepModalConcept(1)" class="px-3 py-1.5 rounded-xl border text-xs font-bold hover:border-emerald-400 disabled:opacity-35 transition" style="border-color: var(--border-line);">
+          التالي
+        </button>
+      </div>
+    </div>
+
+    <!-- محتوى الشرح المتدرج -->
+    <div class="p-6 sm:p-10 space-y-8">
+      <header class="pb-6 border-b space-y-3" style="border-color: var(--border-line);">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span id="modal-domain-tag" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">المجال</span>
+            <span id="modal-tier-tag" class="px-3 py-1 rounded-full text-xs font-bold">أساسي</span>
+          </div>
+
+          <button id="modal-master-toggle" onclick="toggleModalConceptMastered()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition">
+            تحديد كمُتقَن ✓
+          </button>
+        </div>
+
+        <h2 id="modal-title" class="text-2xl sm:text-3xl font-extrabold leading-snug" style="color: var(--text-main);">عنوان المفهوم</h2>
+        <p id="modal-desc" class="text-sm sm:text-base" style="color: var(--text-sub);">وصف مختصر</p>
+      </header>
+
+      <!-- المستوى 0: من الصفر -->
+      <section class="space-y-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-sm flex items-center justify-center shrink-0">0</span>
+          <h3 class="text-lg sm:text-xl font-extrabold" style="color: var(--text-main);">من الصفر — ما هو ببساطة؟</h3>
+        </div>
+        <div id="modal-l0" class="text-sm sm:text-base leading-loose pr-10" style="color: var(--text-main);"></div>
+        <div class="mr-10 p-4 sm:p-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-sm sm:text-base leading-loose">
+          <span class="font-extrabold text-emerald-400 text-xs block mb-1">💡 بالمثال اليومي البسيط:</span>
+          <div id="modal-analogy" style="color: var(--text-main);"></div>
+        </div>
+      </section>
+
+      <!-- المستوى 1: الأساس الهندسي -->
+      <section class="space-y-3 pt-5 border-t" style="border-color: var(--border-line);">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">1</span>
+          <h3 class="text-lg sm:text-xl font-extrabold" style="color: var(--text-main);">الأساس الهندسي: المبادئ والمعادلات</h3>
+        </div>
+        <div id="modal-l1" class="pr-10 space-y-3 text-sm sm:text-base leading-loose" style="color: var(--text-main);"></div>
+      </section>
+
+      <!-- المستوى 2: التطبيق العملي المتقدم -->
+      <section class="space-y-3 pt-5 border-t" style="border-color: var(--border-line);">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-teal-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">2</span>
+          <h3 class="text-lg sm:text-xl font-extrabold" style="color: var(--text-main);">التطبيق العملي المتقدم: في المشاريع الحقيقية</h3>
+        </div>
+        <div id="modal-l2" class="pr-10 space-y-3 text-sm sm:text-base leading-loose" style="color: var(--text-main);"></div>
+      </section>
+
+      <!-- المستوى 3: مستوى الاحتراف -->
+      <section class="space-y-3 pt-5 border-t" style="border-color: var(--border-line);">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-slate-700 text-emerald-300 font-extrabold text-sm flex items-center justify-center shrink-0">3</span>
+          <h3 class="text-lg sm:text-xl font-extrabold" style="color: var(--text-main);">مستوى الاحتراف والصناعة</h3>
+        </div>
+        <div id="modal-l3" class="pr-10 space-y-3 text-sm sm:text-base leading-loose" style="color: var(--text-main);"></div>
+      </section>
+
+      <!-- التمرين العملي -->
+      <section class="p-5 sm:p-6 rounded-2xl border border-emerald-400/35 bg-emerald-400/10 space-y-2">
+        <h4 class="text-base font-extrabold text-emerald-400">🛠️ تمرين عملي مقترح لتثبيت الفهم</h4>
+        <p id="modal-exercise" class="text-sm sm:text-base leading-loose" style="color: var(--text-main);"></p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة تأكيد إعادة ضبط التقدم (بديل آمن لـ confirm) -->
+<div id="reset-dialog" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="panel-surface border rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+    <h3 class="font-extrabold text-lg" style="color: var(--text-main);">إعادة ضبط التقدم المحفوظ</h3>
+    <p class="text-sm leading-relaxed" style="color: var(--text-sub);">
+      هل تريد مسح جميع علامات الإتقان والبدء من الصفر (0%)؟
+    </p>
+    <div class="flex items-center justify-end gap-3 pt-2">
+      <button onclick="closeResetDialog()" class="px-4 py-2 rounded-xl text-xs font-bold border" style="border-color: var(--border-line);">إلغاء</button>
+      <button onclick="confirmResetAll()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-500 transition">نعم، أعد الضبط</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+  :root {
+    --bg-canvas: #0E1726;
+    --bg-panel: #131E32;
+    --bg-card: #16233A;
+    --border-line: #243552;
+    --accent-main: #34D399;
+    --accent-solid: #10B981;
+    --text-main: #F1F5F9;
+    --text-sub: #94A3B8;
+  }
+  html.light-theme {
+    --bg-canvas: #F1F5F9;
+    --bg-panel: #FFFFFF;
+    --bg-card: #F8FAFC;
+    --border-line: #CBD5E1;
+    --accent-main: #10B981;
+    --accent-solid: #059669;
+    --text-main: #0F172A;
+    --text-sub: #475569;
+  }
+  body {
+    font-family: 'Cairo', sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-main);
+    line-height: 1.75;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  .panel-surface {
+    background-color: var(--bg-panel);
+    border-color: var(--border-line);
+  }
+  .card-surface {
+    background-color: var(--bg-card);
+    border-color: var(--border-line);
+  }
+  .active-emerald-glow {
+    border-color: #34D399 !important;
+    box-shadow: 0 0 18px rgba(52, 211, 153, 0.16);
+  }
+  .domain-pill-active {
+    background: linear-gradient(135deg, #34D399 0%, #10B981 100%) !important;
+    color: #06281E !important;
+    border-color: #6EE7B7 !important;
+    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.28);
+  }
+  .code-ltr {
+    direction: ltr;
+    text-align: left;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  @keyframes modalPop {
+    from { opacity: 0; transform: translateY(10px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .animate-pop {
+    animation: modalPop 0.2s ease-out forwards;
+  }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #2A3F63; border-radius: 9999px; }
+  html.light-theme ::-webkit-scrollbar-thumb { background: #CBD5E1; }
